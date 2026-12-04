@@ -1,0 +1,13 @@
+# Roblox sale watcher
+
+Checks every Roblox-made accessory every 15 minutes on GitHub Actions, so it keeps running when your PC is off.
+When an item that was offsale for 90+ days goes back on sale, it's added to `returns` in
+[`sale_state.json`](sale_state.json) and posted to Discord (if the `DISCORD_WEBHOOK` secret is set).
+
+The Leak Tracker's **Sale items** tab reads this file.
+
+- Only Roblox's public catalog is used: no API key, no account data.
+- Run a check right now: **Actions → Roblox sale watcher → Run workflow**.
+- Discord alerts: **Settings → Secrets and variables → Actions → New repository secret**, name `DISCORD_WEBHOOK`,
+  value = your Discord channel's webhook URL.
+- Offsale dates marked `"est": 1` are estimates (the item was already offsale when tracking started).

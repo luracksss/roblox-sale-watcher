@@ -1,0 +1,39 @@
+name: Roblox sale watcher
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # every 15 minutes (GitHub may start scheduled runs a few minutes late)
+  workflow_dispatch:          # "Run workflow" button for a check right now
+
+permissions:
+  contents: write             # to save sale_state.json back to this repository
+
+concurrency:
+  group: sale-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every Roblox item's sale status
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          MIN_OFFSALE_DAYS: "90"
+        run: python3 sale_watch.py
+      - name: Save results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sale_state.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          # only the "checked" time changed → save at most once an hour (a heartbeat for the Leak Tracker)
+          real=$(git diff --cached -U0 | grep '^[+-]' | grep -v '^[+-][+-][+-]' | grep -vc '^[+-]"checked"' || true)
+          age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
+          if [ "$real" = "0" ] && [ "$age" -lt 3300 ]; then echo "Only the check time changed"; exit 0; fi
+          git commit -q -m "Sale check $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
