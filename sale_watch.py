@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.environ.get("SALE_STATE") or os.path.join(HERE, "sale_state.json")
 MIN_OFFSALE_DAYS = int(os.environ.get("MIN_OFFSALE_DAYS") or 90)
 KEEP_RETURNS_DAYS = 60
+KEEP_EVENTS_DAYS = 3  # recent drops/returns for the Leak Tracker's desktop notifications
 WEBHOOK = os.environ.get("DISCORD_WEBHOOK", "").strip()
 UA = {"User-Agent": "Mozilla/5.0 (sale-watcher)", "Accept": "application/json"}
 TYPES = {8: "Hat", 41: "Hair", 42: "Face", 43: "Neck", 44: "Shoulder", 45: "Front", 46: "Back", 47: "Waist",
@@ -135,6 +136,7 @@ def save(st: dict) -> None:
     items = st["items"]
     lines = [f"{json.dumps(k)}: {json.dumps(items[k], ensure_ascii=False, sort_keys=True)}" for k in sorted(items, key=int)]
     out = ('{\n"checked": ' + json.dumps(st.get("checked")) + ',\n"min_offsale_days": ' + str(MIN_OFFSALE_DAYS) +
+           ',\n"events": ' + json.dumps(st.get("events", []), ensure_ascii=False, indent=1) +
            ',\n"returns": ' + json.dumps(st["returns"], ensure_ascii=False, indent=1) +
            ',\n"items": {\n' + ",\n".join(lines) + "\n}\n}\n")
     with open(STATE, "w", encoding="utf-8", newline="\n") as f:
@@ -158,6 +160,10 @@ def add_new_items(st: dict) -> int:
             st["items"][k] = {"n": it.get("name"), "t": TYPES[it["assetType"]], "off": int(off),
                               "since": (it.get("itemCreatedUtc") or iso())[:19] + "Z" if off else None, "est": 1}
             added += 1
+            st.setdefault("events", []).insert(0, {
+                "kind": "new", "id": k, "name": it.get("name"), "type": TYPES[it["assetType"]], "at": iso(),
+                "offsale": int(off), "price": it.get("price"), "price_status": it.get("priceStatus"),
+                "created": it.get("itemCreatedUtc"), "thumb": thumb(int(k))})
         cursor = d.get("nextPageCursor") or ""
         if not cursor:
             break
@@ -202,8 +208,12 @@ def main() -> int:
                        "price": it.get("price"), "price_status": it.get("priceStatus"),
                        "sale_ends": it.get("offSaleDeadline"), "favorites": it.get("favoriteCount")}
                 row.update(off=0, since=None, est=0)
+                st.setdefault("events", []).insert(0, {
+                    "kind": "back" if days >= MIN_OFFSALE_DAYS else "onsale", "id": k, "name": row["n"],
+                    "type": row.get("t"), "at": stamp, "offsale_days": days, "est": rec["offsale_from_est"],
+                    "price": it.get("price"), "price_status": it.get("priceStatus"), "thumb": thumb(iid)})
                 if days >= MIN_OFFSALE_DAYS:
-                    rec["thumb"] = thumb(iid)
+                    rec["thumb"] = st["events"][0]["thumb"]
                     st["returns"].insert(0, rec)
                     returned.append(rec)
             elif off and not row["off"]:  # just went offsale: exact date
@@ -216,6 +226,8 @@ def main() -> int:
                     r["sale_ends"] = it.get("offSaleDeadline")
     cut = now() - timedelta(days=KEEP_RETURNS_DAYS)
     st["returns"] = [r for r in st["returns"] if (parse(r["back"]) or now()) > cut]
+    ecut = now() - timedelta(days=KEEP_EVENTS_DAYS)
+    st["events"] = [e for e in st.get("events", []) if (parse(e["at"]) or now()) > ecut][:200]
     if failed < len(ids):
         st["checked"] = stamp
     save(st)
