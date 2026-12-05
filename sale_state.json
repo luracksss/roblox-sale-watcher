@@ -1,7 +1,31 @@
 {
-"checked": "2026-12-05T17:30:41Z",
+"checked": "2026-12-05T19:39:50Z",
 "min_offsale_days": 90,
 "events": [
+ {
+  "kind": "back",
+  "id": "1213426586",
+  "name": "Frozen Hair for Cold People",
+  "type": "Hair",
+  "at": "2026-12-05T19:39:50Z",
+  "offsale_days": 214,
+  "est": 1,
+  "price": 350,
+  "price_status": null,
+  "thumb": "https://tr.rbxcdn.com/180DAY-93f70872c43668596f1bf936667a04e3/150/150/HairAccessory/Png/noFilter"
+ },
+ {
+  "kind": "new",
+  "id": "93251876472765",
+  "name": "Plus Days-igner Shades",
+  "type": "Face",
+  "at": "2026-12-05T19:39:50Z",
+  "offsale": 1,
+  "price": 1000,
+  "price_status": "Off Sale",
+  "created": "2026-12-02T22:48:02.567Z",
+  "thumb": "https://tr.rbxcdn.com/180DAY-2e525e0f359739a2b1f0fdee077ec531/150/150/FaceAccessory/Png/noFilter"
+ },
  {
   "kind": "back",
   "id": "1191111625",
@@ -41,6 +65,21 @@
 ],
 "returns": [
  {
+  "id": "1213426586",
+  "name": "Frozen Hair for Cold People",
+  "type": "Hair",
+  "offsale_from": "2026-05-05T01:07:41Z",
+  "offsale_from_est": 1,
+  "offsale_days": 214,
+  "back": "2026-12-05T19:39:50Z",
+  "price": 350,
+  "price_status": null,
+  "sale_ends": null,
+  "favorites": 72859,
+  "thumb": "https://tr.rbxcdn.com/180DAY-93f70872c43668596f1bf936667a04e3/150/150/HairAccessory/Png/noFilter",
+  "now_offsale": 0
+ },
+ {
   "id": "1191111625",
   "name": "Beast Mode Bandana",
   "type": "Face",
@@ -49,11 +88,11 @@
   "offsale_days": 3300,
   "back": "2026-12-05T02:18:25Z",
   "price": 2000,
-  "price_status": null,
+  "price_status": "Off Sale",
   "sale_ends": null,
   "favorites": 12449,
   "thumb": "https://tr.rbxcdn.com/180DAY-c2a3d78ca164838c0aaa860713b45da8/150/150/FaceAccessory/Png/noFilter",
-  "now_offsale": 0
+  "now_offsale": 1
  },
  {
   "id": "1090471",
@@ -64,11 +103,11 @@
   "offsale_days": 7057,
   "back": "2026-12-05T02:18:25Z",
   "price": 250,
-  "price_status": null,
+  "price_status": "Off Sale",
   "sale_ends": null,
   "favorites": 5105,
   "thumb": "https://tr.rbxcdn.com/180DAY-f6fa1b0a05098e0bf75e8a6cf4bb59c2/150/150/Hat/Png/noFilter",
-  "now_offsale": 0
+  "now_offsale": 1
  }
 ],
 "items": {
@@ -115,7 +154,7 @@
 "1086814": {"est": 1, "n": "Blue Snipers Visor", "off": 1, "since": "2007-08-06T18:55:28Z", "t": "Hat"},
 "1086815": {"est": 1, "n": "Monstars Visor", "off": 1, "since": "2016-11-16T20:10:04Z", "t": "Hat"},
 "1086818": {"est": 1, "n": "T-Bone Visor", "off": 1, "since": "2007-08-06T18:56:34Z", "t": "Hat"},
-"1090471": {"est": 0, "n": "Superbrick Visor", "off": 0, "since": null, "t": "Hat"},
+"1090471": {"est": 0, "n": "Superbrick Visor", "off": 1, "since": "2026-12-05T19:39:50Z", "t": "Hat"},
 "1092097": {"est": 1, "n": "The Void Star Gift Box", "off": 1, "since": "2007-08-10T22:14:37Z", "t": "Hat"},
 "1098271": {"est": 1, "n": "Circle Ears", "off": 1, "since": "2021-07-09T22:33:03Z", "t": "Hat"},
 "1098273": {"est": 1, "n": "Vegetable Hat", "off": 1, "since": "2023-02-02T19:24:21Z", "t": "Hat"},
@@ -4535,7 +4574,7 @@
 "1182545136": {"est": 1, "n": "Galaxy Necklace", "off": 1, "since": "2017-11-30T17:22:05Z", "t": "Neck"},
 "1182917844": {"est": 1, "n": "Sheriff of Robloxia's Hat", "off": 1, "since": "2018-05-11T02:00:58Z", "t": "Hat"},
 "1190688708": {"est": 1, "n": "24k Gold Headphones", "off": 1, "since": "2026-05-05T01:07:37Z", "t": "Hat"},
-"1191111625": {"est": 0, "n": "Beast Mode Bandana", "off": 0, "since": null, "t": "Face"},
+"1191111625": {"est": 0, "n": "Beast Mode Bandana", "off": 1, "since": "2026-12-05T19:39:50Z", "t": "Face"},
 "1191112079": {"est": 1, "n": "Blizzard Beast Mode Bandana", "off": 1, "since": "2017-11-21T04:58:31Z", "t": "Face"},
 "1191118998": {"est": 1, "n": "Black Shaggy 2.0", "off": 1, "since": "2017-11-24T13:00:09Z", "t": "Hair"},
 "1191130111": {"est": 0, "n": "Diamond Top Hat", "off": 0, "since": null, "t": "Hat"},
@@ -4562,7 +4601,7 @@
 "1213269299": {"est": 1, "n": "Arctic Fox Ears", "off": 1, "since": "2020-07-29T18:37:23Z", "t": "Hat"},
 "1213388304": {"est": 1, "n": "Freezing Elf's Hood", "off": 1, "since": "2018-05-11T02:00:58Z", "t": "Hat"},
 "1213425898": {"est": 0, "n": "Snowblind Goggles", "off": 0, "since": null, "t": "Face"},
-"1213426586": {"est": 1, "n": "Frozen Hair for Cold People", "off": 1, "since": "2026-05-05T01:07:41Z", "t": "Hair"},
+"1213426586": {"est": 0, "n": "Frozen Hair for Cold People", "off": 0, "since": null, "t": "Hair"},
 "1213427141": {"est": 0, "n": "Ice Wings", "off": 0, "since": null, "t": "Back"},
 "1213427916": {"est": 0, "n": "Frozen Ice Cape", "off": 0, "since": null, "t": "Back"},
 "1213428661": {"est": 1, "n": "Portrait of a Hero on a Snow Day", "off": 1, "since": "2017-12-01T02:12:00Z", "t": "Waist"},
@@ -8948,6 +8987,7 @@
 "93102480547486": {"est": 1, "n": "Crypt Croaker", "off": 1, "since": "2025-10-16T19:34:29Z", "t": "Waist"},
 "93151966265887": {"est": 1, "n": "HazardTech Helm Bot", "off": 1, "since": "2026-04-22T16:27:03Z", "t": "Hat"},
 "93196971042019": {"est": 1, "n": "Fancy Fall Split Hat", "off": 1, "since": "2024-10-25T17:43:56Z", "t": "Hat"},
+"93251876472765": {"est": 1, "n": "Plus Days-igner Shades", "off": 1, "since": "2026-12-02T22:48:02Z", "t": "Face"},
 "93336361109642": {"est": 0, "n": "Crystal Quest Eyebrows", "off": 0, "since": null, "t": "Eyebrow"},
 "93399076829443": {"est": 1, "n": "Iron Maw Hunting Trap", "off": 1, "since": "2025-09-24T16:18:19Z", "t": "Back"},
 "93456318814055": {"est": 1, "n": "Soccer Flames Necklace", "off": 1, "since": "2026-05-21T21:04:07Z", "t": "Neck"},
