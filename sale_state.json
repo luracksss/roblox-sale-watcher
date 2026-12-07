@@ -1,7 +1,19 @@
 {
-"checked": "2026-12-07T16:08:47Z",
+"checked": "2026-12-07T19:58:53Z",
 "min_offsale_days": 90,
 "events": [
+ {
+  "kind": "new",
+  "id": "133696669937680",
+  "name": "Wings of Plus Glory",
+  "type": "Back",
+  "at": "2026-12-07T19:58:54Z",
+  "offsale": 1,
+  "price": 1000,
+  "price_status": "Off Sale",
+  "created": "2026-12-02T22:50:00.32Z",
+  "thumb": "https://tr.rbxcdn.com/180DAY-6b723cac5006e1c7693e8db0b2062133/150/150/BackAccessory/Png/noFilter"
+ },
  {
   "kind": "back",
   "id": "390970950",
@@ -121,11 +133,11 @@
   "offsale_days": 3649,
   "back": "2026-12-06T20:22:59Z",
   "price": 750,
-  "price_status": null,
+  "price_status": "Off Sale",
   "sale_ends": null,
   "favorites": 14207,
   "thumb": "https://tr.rbxcdn.com/180DAY-f5b04f88662ff71f3938e1937f106fdd/150/150/Hat/Png/noFilter",
-  "now_offsale": 0
+  "now_offsale": 1
  },
  {
   "id": "390970803",
@@ -136,11 +148,11 @@
   "offsale_days": 3649,
   "back": "2026-12-06T20:22:59Z",
   "price": 1500,
-  "price_status": null,
+  "price_status": "Off Sale",
   "sale_ends": null,
   "favorites": 5880,
   "thumb": "https://tr.rbxcdn.com/180DAY-4a29ce26fd531266f15c349e45ebf10a/150/150/NeckAccessory/Png/noFilter",
-  "now_offsale": 0
+  "now_offsale": 1
  },
  {
   "id": "382881117",
@@ -151,11 +163,11 @@
   "offsale_days": 3649,
   "back": "2026-12-06T20:22:59Z",
   "price": 17500,
-  "price_status": null,
+  "price_status": "Off Sale",
   "sale_ends": null,
   "favorites": 3919,
   "thumb": "https://tr.rbxcdn.com/180DAY-0142e0995c4b8a9bc57b315addadb7d6/150/150/BackAccessory/Png/noFilter",
-  "now_offsale": 0
+  "now_offsale": 1
  },
  {
   "id": "1213426586",
@@ -3739,7 +3751,7 @@
 "380571974": {"est": 1, "n": "Fabrainz Egg", "off": 1, "since": "2016-03-11T21:05:56Z", "t": "Hat"},
 "382880657": {"est": 1, "n": "Brown Tix Top Hat", "off": 1, "since": "2016-12-08T23:56:26Z", "t": "Hat"},
 "382880833": {"est": 1, "n": "Lord of the Tixeration", "off": 1, "since": "2022-11-25T15:04:58Z", "t": "Hat"},
-"382881117": {"est": 0, "n": "Tix Wings", "off": 0, "since": null, "t": "Back"},
+"382881117": {"est": 0, "n": "Tix Wings", "off": 1, "since": "2026-12-07T19:58:53Z", "t": "Back"},
 "382881237": {"est": 1, "n": "Tixvalk", "off": 1, "since": "2023-04-07T21:16:24Z", "t": "Hat"},
 "382881521": {"est": 1, "n": "Tix Bling", "off": 1, "since": "2016-12-08T23:56:26Z", "t": "Neck"},
 "382881784": {"est": 1, "n": "Tixswag Monocle", "off": 1, "since": "2016-12-08T23:56:26Z", "t": "Face"},
@@ -3772,8 +3784,8 @@
 "387255786": {"est": 1, "n": "Fuzzy Bunny Headgear", "off": 1, "since": "2016-03-24T23:04:32Z", "t": "Hat"},
 "390970263": {"est": 1, "n": "Sparkle Tix Bow Tie", "off": 1, "since": "2016-12-08T23:56:27Z", "t": "Neck"},
 "390970497": {"est": 1, "n": "Tail o' Tix", "off": 1, "since": "2024-12-13T18:12:56Z", "t": "Waist"},
-"390970803": {"est": 0, "n": "Ticket Scarf", "off": 0, "since": null, "t": "Neck"},
-"390970950": {"est": 0, "n": "Paper Tix Hat", "off": 0, "since": null, "t": "Hat"},
+"390970803": {"est": 0, "n": "Ticket Scarf", "off": 1, "since": "2026-12-07T19:58:53Z", "t": "Neck"},
+"390970950": {"est": 0, "n": "Paper Tix Hat", "off": 1, "since": "2026-12-07T19:58:53Z", "t": "Hat"},
 "390971171": {"est": 1, "n": "Ticket Beanie", "off": 1, "since": "2016-12-08T23:56:27Z", "t": "Hat"},
 "390972428": {"est": 1, "n": "Tix Visor", "off": 1, "since": "2016-03-30T23:22:07Z", "t": "Hat"},
 "390972597": {"est": 1, "n": "Tix Baseball Cap", "off": 1, "since": "2016-12-08T23:56:27Z", "t": "Hat"},
@@ -9717,6 +9729,7 @@
 "133433015700141": {"est": 1, "n": "Timespun Halo", "off": 1, "since": "2025-06-26T23:11:13Z", "t": "Hat"},
 "133522706687915": {"est": 1, "n": "Swan Lake - Dress", "off": 1, "since": "2025-01-27T22:31:32Z", "t": "Dress & Skirt"},
 "133563547954923": {"est": 1, "n": "Sunny Side Aura", "off": 1, "since": "2025-06-26T22:43:46Z", "t": "Neck"},
+"133696669937680": {"est": 1, "n": "Wings of Plus Glory", "off": 1, "since": "2026-12-02T22:50:00Z", "t": "Back"},
 "133755754877040": {"est": 1, "n": "Beloved Cap of Coziness", "off": 1, "since": "2024-10-25T17:36:21Z", "t": "Hat"},
 "133784027835704": {"est": 1, "n": "Spotlight Specter", "off": 1, "since": "2026-10-22T19:05:40Z", "t": "Shoulder"},
 "133865417694957": {"est": 1, "n": "Grown From a Garden", "off": 1, "since": "2026-09-17T17:27:51Z", "t": "Neck"},
