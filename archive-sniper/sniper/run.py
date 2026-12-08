@@ -27,6 +27,7 @@ CONFIG = Path(os.environ.get("SNIPER_CONFIG") or ROOT / "brands.json")
 OUT = Path(os.environ.get("SNIPER_OUT") or ROOT / "data" / "deals.json")
 DEBUG_OUT = OUT.with_name("debug.json")
 FALLBACK_USD_PER_JPY = 1 / 150
+SOLD_RETRY_HOURS = 2  # after a site's sold-price lookup fails, wait this long before asking it again
 
 DEFAULTS = {
     "min_price_usd": 15, "keep_days": 7, "max_per_brand": 300, "min_comps": 3, "comps_refresh_hours": 6,
@@ -103,12 +104,15 @@ def scan_source(src, brands: list[dict], due) -> dict:
            "status": {"label": src.label, "region": src.region, "ok": True, "error": None, "listings": 0, "sold": 0}}
     st = res["status"]
     failures = 0
+    last_ok = in_sold = sold_failed = False
 
     def attempt(fn, *args) -> list[dict]:
-        nonlocal failures
+        nonlocal failures, last_ok
+        last_ok = False
         try:
             got = fn(*args)
             failures = 0
+            last_ok = True
             return got
         except Blocked:
             raise
@@ -132,16 +136,22 @@ def scan_source(src, brands: list[dict], due) -> dict:
                 for it in attempt(src.ending_soon, queries[0]):
                     res["listings"].append((b, it))
             if src.sold and due(src.key, b):
-                got = []
-                for it in attempt(src.search_sold, queries[0]):
-                    got.append(it)
-                if got or st["error"] is None:
+                in_sold = True
+                got = attempt(src.search_sold, queries[0])
+                in_sold = False
+                if last_ok:
                     res["comps"][b["name"]] = got
                     res["fetched"][b["name"]] = {"at": iso(now()), "sig": brand_sig(b)}
+                else:
+                    sold_failed = True
     except Blocked as e:
         st.update(ok=False, blocked=True, error=str(e))
+        sold_failed = sold_failed or in_sold
     except Exception as e:  # noqa: BLE001
         st.update(ok=False, error=short(e))
+        sold_failed = sold_failed or in_sold
+    # Sold prices failed for every brand tried: the caller waits before asking this site for them again.
+    res["sold_failed"] = sold_failed and not res["comps"]
     st["listings"] = len(res["listings"])
     st["sold"] = sum(len(v) for v in res["comps"].values())
     st["requests"] = src.http.count
@@ -201,8 +211,12 @@ def main() -> int:
 
     meta = prev.get("meta") or {}
     fetched_meta = meta.get("comps_fetched") or {}
+    sold_failed = meta.get("sold_failed") or {}
 
     def comps_due(src_key: str, b: dict) -> bool:
+        failed_at = parse_iso(sold_failed.get(src_key))
+        if failed_at and t - failed_at < timedelta(hours=SOLD_RETRY_HOURS) and debug is None:
+            return False  # it failed a moment ago: don't hammer it every 15 minutes (test runs always retry)
         f = (fetched_meta.get(src_key) or {}).get(b["name"]) or {}
         at = parse_iso(f.get("at"))
         return not at or f.get("sig") != brand_sig(b) or t - at > timedelta(hours=settings["comps_refresh_hours"])
@@ -216,6 +230,10 @@ def main() -> int:
                  if c.get("brand") in by_name and enabled.get(c.get("source"), True)
                  and c.get("brand") not in results.get(c.get("source"), {}).get("comps", {})]
     for key, res in results.items():
+        if res.get("sold_failed"):
+            sold_failed[key] = iso(t)
+        elif res["comps"]:
+            sold_failed.pop(key, None)
         for brand_name, items in res["comps"].items():
             comps_raw += [{**{k: it.get(k) for k in RAW_FIELDS if k != "image"}, "id": f"{key}:{it['id']}",
                            "source": key, "brand": brand_name} for it in items[:120]]
@@ -304,8 +322,12 @@ def main() -> int:
     status = {}
     for s in sources:
         st = results[s.key]["status"]
+        was = old_status.get(s.key) or {}
+        if not s.active and not st["requests"] and s.key in sold_failed:
+            # Not asked this time because it failed a moment ago: keep showing that failure.
+            st.update({k: was[k] for k in ("ok", "error", "blocked") if k in was})
         st["checked"] = iso(t)
-        st["last_ok"] = iso(t) if st["ok"] else (old_status.get(s.key) or {}).get("last_ok")
+        st["last_ok"] = iso(t) if st["ok"] else was.get("last_ok")
         status[s.key] = st
 
     out = {
@@ -318,7 +340,7 @@ def main() -> int:
         "market": market.table(),
         "listings": listings,
         "comps": comps,
-        "meta": {"comps_fetched": fetched_meta, "alerted": alerted},
+        "meta": {"comps_fetched": fetched_meta, "sold_failed": sold_failed, "alerted": alerted},
     }
     write_json(out, OUT)
     if debug is not None:

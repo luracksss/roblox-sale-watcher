@@ -19,6 +19,7 @@ _CALL = re.compile(r"""algoliasearch\)?\s*\(\s*["']([A-Z0-9]{10})["']\s*,\s*["']
 # Minified code often calls the client as (0,x.default)("APPID","KEY"): Grailed's id, then a key.
 _PAIR = re.compile(r"""["'](""" + APP_ID + r""")["']\s*,\s*["']([A-Za-z0-9+/=_-]{24,})["']""")
 _SCRIPT = re.compile(r"""<script[^>]+src=["']([^"']+\.js)["']""", re.I)
+MAX_SCRIPTS = 20  # the most of Grailed's own scripts read while looking for the key
 
 
 def find_credentials(text: str) -> tuple[str, str] | None:
@@ -72,10 +73,13 @@ class GrailedSold(Source):
     def __init__(self, debug=None):
         super().__init__(debug)
         self._creds: tuple[str, str] | None = None
+        self._lookup_failed: str | None = None
 
     def _credentials(self) -> tuple[str, str]:
         if self._creds:
             return self._creds
+        if self._lookup_failed:  # looked once this scan already: don't download Grailed's scripts again per brand
+            raise RuntimeError(self._lookup_failed)
         scripts: list[str] = []
         for path in ("/", "/sold"):
             r = self.http.get(BASE + path, ok_statuses=(404,))
@@ -87,13 +91,15 @@ class GrailedSold(Source):
             scripts += [urljoin(BASE, s) for s in _SCRIPT.findall(r.text) if urljoin(BASE, s) not in scripts]
         # Not in the page: look through the site's own scripts, app and search bundles first.
         scripts.sort(key=lambda s: (not re.search(r"_app|main|search|algolia|common|shared", s), len(s)))
-        for src in [s for s in scripts if s.startswith(BASE) or "grailed" in s][:30]:
+        own = [s for s in scripts if s.startswith(BASE) or "grailed" in s][:MAX_SCRIPTS]
+        for src in own:
             r = self.http.get(src, ok_statuses=(404,))
             if r.status_code == 200 and (found := find_credentials(r.text)):
                 self._creds = found
                 return found
-        self.sample("no search key found; scripts looked at: " + " ".join(scripts[:30]), "")
-        raise RuntimeError(f"couldn't find Grailed's search key (looked at the home page and {len(scripts)} scripts)")
+        self.sample("no search key found; scripts looked at: " + " ".join(own), "")
+        self._lookup_failed = f"couldn't find Grailed's search key (looked at the home page and {len(own)} scripts)"
+        raise RuntimeError(self._lookup_failed)
 
     def search_sold(self, query: str) -> list[dict]:
         """The same multi-index query Grailed's website sends, against the sold-listings index."""

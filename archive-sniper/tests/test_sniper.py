@@ -171,6 +171,16 @@ class GrailedReader(unittest.TestCase):
         self.assertEqual(grailed.find_credentials(bundle), ("MNRWEFSS2Q", "aaaabbbbccccddddeeeeffff00001111"))
         self.assertIsNone(grailed.find_credentials('{"apiKey":"AIzaSyD-not-algolia-at-all-xxxxxxxx"}'))
 
+    def test_looks_for_the_key_once_per_scan(self):
+        src = grailed.GrailedSold()
+        page = mock.Mock(status_code=200, text='<script src="/_next/static/chunks/app.js"></script>')
+        src.http = mock.Mock(get=mock.Mock(return_value=page))
+        for _ in range(3):  # three brands
+            with self.assertRaises(RuntimeError):
+                src.search_sold("undercover")
+        # The home page, /sold and the one script, once: not again for every brand.
+        self.assertEqual(src.http.get.call_count, 3)
+
     def test_reads_a_sold_hit(self):
         hit = {"id": 61234567, "title": "Undercover AW05 Arts & Crafts leather jacket", "price": 1400, "sold_price": 1150,
                "sold_at": "2026-11-30T18:02:11.000Z", "designers": [{"id": 1, "name": "Undercover"}],
@@ -282,7 +292,53 @@ class FakeSource:
                  "currency": "JPY", "sold_at": "2026-12-01T00:00:00Z"} for i, p in enumerate((90000, 110000, 120000, 100000))]
 
 
+class FailingSold:
+    """A sold-prices site that is down."""
+    key, label, region, currency, active, sold = "fake_sold", "Fake sold", "US", "USD", False, True
+    calls = 0
+
+    def __init__(self, debug=None):
+        self.debug = debug
+        self.http = mock.Mock(count=0)
+
+    def queries(self, brand):
+        return brand.get("search_en") or [brand["name"]]
+
+    def search_sold(self, q):
+        FailingSold.calls += 1
+        self.http.count += 1
+        raise RuntimeError("down")
+
+
 class EndToEnd(unittest.TestCase):
+    def scan(self, d: str, prev: dict, sources, env=None) -> dict:
+        out = Path(d) / "deals.json"
+        cfg = json.loads(json.dumps(CFG))
+        cfg["sources"] = {}
+        with mock.patch.object(run, "OUT", out), mock.patch.object(run, "DEBUG_OUT", Path(d) / "debug.json"), \
+                mock.patch.object(run, "ALL_SOURCES", sources), \
+                mock.patch.object(run, "load_json", side_effect=lambda p: cfg if p == run.CONFIG else prev), \
+                mock.patch.object(mk, "fetch_usd_per_jpy", return_value=(1 / 150, "test")), \
+                mock.patch.dict(os.environ, {"DISCORD_WEBHOOK": "", "SNIPER_DEBUG": "", **(env or {})}):
+            self.assertEqual(run.main(), 0)
+        return json.loads(out.read_text(encoding="utf-8"))
+
+    def test_a_failing_price_site_is_asked_again_only_after_a_wait(self):
+        with tempfile.TemporaryDirectory() as d:
+            FailingSold.calls = 0
+            first = self.scan(d, {}, [FailingSold])
+            self.assertEqual(FailingSold.calls, 3)  # three brands fail, then the site is given up for this scan
+            self.assertIn("fake_sold", first["meta"]["sold_failed"])
+            self.assertFalse(first["sources"]["fake_sold"]["ok"])
+
+            second = self.scan(d, first, [FailingSold])  # 15 minutes later: not asked, still shown as failing
+            self.assertEqual(FailingSold.calls, 3)
+            self.assertFalse(second["sources"]["fake_sold"]["ok"])
+            self.assertEqual(second["sources"]["fake_sold"]["error"], first["sources"]["fake_sold"]["error"])
+
+            self.scan(d, second, [FailingSold], {"SNIPER_DEBUG": "1"})  # test runs always ask again
+            self.assertEqual(FailingSold.calls, 6)
+
     def test_scan_writes_scored_listings(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "deals.json"
