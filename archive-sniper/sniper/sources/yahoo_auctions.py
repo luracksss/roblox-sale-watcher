@@ -164,13 +164,32 @@ class YahooAuctions(Source):
     gap = 3.0
     lang = "ja-JP,ja;q=0.9,en;q=0.6"
 
+    def __init__(self, debug=None):
+        super().__init__(debug)
+        self._cats: dict[str, list[str]] = {}
+
+    def queries(self, brand: dict) -> list[str]:
+        """A brand can keep its searches to Yahoo! categories ("yahoo_categories": [23000, 23140] is Fashion and
+        Accessories & watches), for a name that also means something else: アンダーカバー is a car part too."""
+        qs = super().queries(brand)
+        for q in qs:
+            self._cats[q] = [str(c) for c in brand.get("yahoo_categories") or []]
+        return qs
+
     def _get(self, path: str, query: str, sort: str, order: str, sold: bool) -> list[dict]:
-        url = f"{BASE}/{path}?" + urlencode({"p": query, "ei": "utf-8", "n": 50, "s1": sort, "o1": order, "b": 1})
-        html = self.http.get(url).text
-        items, how = parse(html, sold)
-        if not items and "見つかりませんでした" not in html and "該当する商品はありません" not in html:
-            self.sample(f"no items read ({how}) from {url}", html)
-        return items
+        items: dict[str, dict] = {}
+        for cat in self._cats.get(query) or [None]:
+            params = {"p": query, "ei": "utf-8", "n": 50, "s1": sort, "o1": order, "b": 1}
+            if cat:
+                params["auccat"] = cat
+            url = f"{BASE}/{path}?" + urlencode(params)
+            html = self.http.get(url).text
+            got, how = parse(html, sold)
+            if not got and "見つかりませんでした" not in html and "該当する商品はありません" not in html:
+                self.sample(f"no items read ({how}) from {url}", html)
+            for it in got:
+                items.setdefault(it["id"], it)
+        return list(items.values())
 
     def search(self, query: str) -> list[dict]:
         return self._get("search/search", query, "new", "d", False)

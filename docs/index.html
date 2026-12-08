@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Archive Sniper</title>
-<meta name="description" content="Underpriced archive fashion from Yahoo! Auctions, Mercari, Yahoo! Flea Market and Vinted, compared with what the same pieces sold for on Grailed.">
+<meta name="description" content="Underpriced archive fashion from Yahoo! Auctions, Mercari, Yahoo! Flea Market and Vinted, compared with what the same pieces actually sold for.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -101,6 +101,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 18px}
 .toggle{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-height:44px;cursor:pointer}
 .toggle input{width:20px;height:20px;accent-color:var(--ink)}
+.field .toggle{display:inline-flex;font-weight:600;margin:0}
+.field div.hint{font-size:13px;margin-top:-4px}
 .btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink)}
 .btn.danger{background:transparent;color:var(--bad);border-color:var(--line)}
@@ -133,7 +135,7 @@ pre{overflow-x:auto;background:var(--chip);padding:10px;border-radius:10px;font-
 <main class="wrap">
   <section id="view-deals">
     <h1 id="headline">Finding underpriced archive pieces…</h1>
-    <p class="lede" id="lede">Listings from Yahoo! Auctions, Yahoo! Flea Market, Mercari Japan, Mercari US and Vinted US, compared with what the same brand and item type sold for on Grailed.</p>
+    <p class="lede" id="lede">Listings from Japanese and US resale sites, compared with what the same brand and item type actually sold for.</p>
     <div class="filters">
       <input type="search" id="q" placeholder="Search titles: scab, 05AW, ボンテージ…" aria-label="Search titles">
       <select id="tier" aria-label="Deal level">
@@ -156,13 +158,13 @@ pre{overflow-x:auto;background:var(--chip);padding:10px;border-radius:10px;font-
 
   <section id="view-market" hidden class="mk">
     <h1>What these pieces actually sell for</h1>
-    <p class="lede">Median sold prices in US dollars: Grailed, other US sales (Mercari US, eBay) and Japan (Yahoo! closed auctions, Mercari Japan). The middle half of sales is in brackets, then the number of sales. Deals are judged against Grailed first. A big gap between Japan and Grailed is where the deals are.</p>
+    <p class="lede" id="marketLede">Median sold prices in US dollars. The middle half of sales is in brackets, then the number of sales.</p>
     <div id="marketTables"></div>
   </section>
 
   <section id="view-brands" hidden>
     <h1>Brands and settings</h1>
-    <p class="lede">What the scanner searches for. Japanese searches go to Yahoo! and Mercari Japan, English ones to Mercari US, Vinted, Grailed and eBay. A listing only counts when its title has one of the brand's “must contain” words and none of its “skip” words.</p>
+    <p class="lede">What the scanner searches for. Japanese searches go to the Japanese sites, English ones to the US sites. A listing only counts when its title has one of the brand's “must contain” words and none of its “skip” words.</p>
     <div id="brandList"></div>
     <button class="btn ghost" id="addBrand" type="button">+ Add a brand</button>
 
@@ -196,6 +198,8 @@ const CONFIG_URL = params.get("config") || RAW + "brands.json";
 const API = `https://api.github.com/repos/${REPO.owner}/${REPO.name}`;
 const LABELS = {yahoo_auctions: "Yahoo! Auctions", yahoo_flea: "Yahoo! Flea", mercari_jp: "Mercari JP", mercari_us: "Mercari US", vinted_us: "Vinted", ebay_sold: "eBay sold", grailed: "Grailed sold"};
 const MARKETS = {grailed: "Grailed", us: "US", jp: "Japan"};
+const SOLD_ONLY = new Set(["grailed", "ebay_sold"]);  // sites read only for sold prices
+const MARKET_SOURCES = {grailed: "Grailed", us: "other US sales (Mercari US, eBay)", jp: "Japan (Yahoo! closed auctions, Mercari Japan)"};
 const TIER_RANK = {good: 1, great: 2, insane: 3};
 const PAGE = 60;
 
@@ -264,8 +268,11 @@ function card(x) {
   const price = x.currency === "JPY" ? `<strong>${yen(x.price)}</strong><span>${usd(x.price_usd)}</span>` : `<strong>${usd(x.price)}</strong>`;
   const was = x.was_price ? `<span>was ${x.currency === "JPY" ? yen(x.was_price) : usd(x.was_price)}</span>` : "";
   const m = x.market;
-  const vs = m ? `You pay ≈ <b>${usd(x.landed_usd)}</b> · sells for <b>${usd(m.median)}</b> <span title="middle half of sales: ${usd(m.low)}–${usd(m.high)}"><button type="button" class="salesbtn" data-comps="${esc(x.id)}" aria-expanded="false">${m.n} ${esc(MARKETS[m.ref] || m.ref)} sales${m.season ? ", same season" : ""}</button></span>`
-              : `You pay ≈ <b>${usd(x.landed_usd)}</b> · not enough sales to compare`;
+  const sales = m ? ` <span title="middle half of sales: ${usd(m.low)}–${usd(m.high)}"><button type="button" class="salesbtn" data-comps="${esc(x.id)}" aria-expanded="false">${m.n} ${esc(MARKETS[m.ref] || m.ref)} sales${m.season ? ", same season" : ""}</button></span>` : "";
+  // Against Japanese sales the price is compared as it is; against US sales, what it costs you delivered.
+  const vs = !m ? `≈ <b>${usd(x.landed_usd)}</b> delivered to you · not enough sales to compare`
+    : m.ref === "jp" ? `Sells for <b>${usd(m.median)}</b> in Japan · ≈ <b>${usd(x.landed_usd)}</b> delivered to you${sales}`
+    : `You pay ≈ <b>${usd(x.landed_usd)}</b> · sells for <b>${usd(m.median)}</b>${sales}`;
   const fill = m ? Math.min(100, Math.round((m.ref === "jp" ? x.price_usd : x.landed_usd) / m.median * 100)) : 0;
   const when = x.auction && x.ends_at ? `Auction · ${x.bids ? x.bids + " bids · " : ""}${until(x.ends_at)}${x.buy_now ? " · buy now " + yen(x.buy_now) : ""}` : `Listed ${ago(x.listed_at || x.first_seen)}`;
   const links = [["Open", x.url], ...proxyLinks(x)].map(([n, u], i) => `<a class="${i ? "" : "go"}" href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(n)}</a>`).join("");
@@ -314,18 +321,40 @@ function showComps(id) {
 }
 
 // ---- market view ----
+function marketsWithSales() {
+  const have = new Set();
+  Object.values(data.market).forEach(cats => Object.values(cats).forEach(r => Object.keys(r).forEach(k => have.add(k))));
+  return ["grailed", "us", "jp"].filter(k => have.has(k));
+}
+
 function renderMarket() {
   if (!data) return;
+  const refs = marketsWithSales(), us = refs.find(k => k !== "jp"), gapCol = us && refs.includes("jp");
+  const head = {grailed: "Grailed sold", us: refs.includes("grailed") ? "Other US sold" : "US sold", jp: "Japan sold"};
+  const cell = st => st ? `${usd(st.median)} <span class="small">(${usd(st.low)}–${usd(st.high)}) · ${st.n}</span>` : "–";
   const out = Object.entries(data.market).map(([brand, cats]) => {
-    const cell = st => st ? `${usd(st.median)} <span class="small">(${usd(st.low)}–${usd(st.high)}) · ${st.n}</span>` : "–";
     const rows = Object.entries(cats).map(([cat, r]) => {
-      const top = r.grailed || r.us, jp = r.jp, gap = top && jp ? Math.round((1 - jp.median / top.median) * 100) : null;
-      return `<tr><td>${esc(cat)}</td><td class="n">${cell(r.grailed)}</td><td class="n">${cell(r.us)}</td><td class="n">${cell(jp)}</td>
-        <td class="n">${gap != null ? `<span class="${gap >= 30 ? "spread" : ""}">${gap > 0 ? gap + "% cheaper" : Math.abs(gap) + "% dearer"}</span>` : "–"}</td></tr>`;
+      const top = r.grailed || r.us, gap = top && r.jp ? Math.round((1 - r.jp.median / top.median) * 100) : null;
+      const gapCell = !gapCol ? "" : `<td class="n">${gap != null ? `<span class="${gap >= 30 ? "spread" : ""}">${gap > 0 ? gap + "% cheaper" : Math.abs(gap) + "% dearer"}</span>` : "–"}</td>`;
+      return `<tr><td>${esc(cat)}</td>${refs.map(k => `<td class="n">${cell(r[k])}</td>`).join("")}${gapCell}</tr>`;
     }).join("");
-    return `<h2>${esc(brand)}</h2><div class="scroll"><table><thead><tr><th>Item</th><th class="n">Grailed sold</th><th class="n">Other US sold</th><th class="n">Japan sold</th><th class="n">Japan vs Grailed</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<h2>${esc(brand)}</h2><div class="scroll"><table><thead><tr><th>Item</th>${refs.map(k => `<th class="n">${head[k]}</th>`).join("")}${gapCol ? `<th class="n">Japan vs ${MARKETS[us]}</th>` : ""}</tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("");
+  $("#marketLede").textContent = `Median sold prices in US dollars${refs.length ? ": " + listWords(refs.map(k => MARKET_SOURCES[k])) : ""}. The middle half of sales is in brackets, then the number of sales.`
+    + (gapCol ? ` Deals are judged against ${MARKETS[us]} sales first, and a big gap between Japan and ${MARKETS[us]} is where the deals are.` : "");
   $("#marketTables").innerHTML = out || `<div class="empty">No sold prices yet: they're collected every few hours.</div>`;
+}
+
+function listWords(xs) {
+  return xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
+}
+
+function renderLede() {
+  if (!data) return;
+  const sites = Object.entries(data.sources || {}).filter(([k]) => !SOLD_ONLY.has(k)).map(([k, s]) => s.label);
+  const refs = marketsWithSales();
+  const where = refs.includes("grailed") ? "on Grailed" : refs.includes("us") ? "in the US" : refs.includes("jp") ? "in Japan" : "";
+  $("#lede").textContent = `Listings from ${sites.length ? listWords(sites) : "Japanese and US resale sites"}, compared with what the same brand and item type actually sold for${where ? " " + where : ""}.`;
 }
 
 // ---- status ----
@@ -350,9 +379,13 @@ function brandPanel(b, i) {
       <button type="button" class="btn danger" data-remove="${i}">Remove</button></div>
     <div class="cols">${LIST_FIELDS.map(f).join("")}
       <div class="field"><label for="b${i}-until">Archive up to year <span class="hint">later seasons aren't archive</span></label>
-        <input type="number" id="b${i}-until" data-i="${i}" data-k="archive_until" value="${esc(b.archive_until || 2012)}" min="1980" max="2030"></div></div>
+        <input type="number" id="b${i}-until" data-i="${i}" data-k="archive_until" value="${esc(b.archive_until || 2012)}" min="1980" max="2030"></div>
+      <div class="field"><label class="toggle"><input type="checkbox" data-i="${i}" data-k="yahoo_fashion" ${b.yahoo_categories?.length ? "checked" : ""}> Yahoo! Auctions: clothes and accessories only</label>
+        <div class="hint">For a name that's also used for other things, like car parts called アンダーカバー.</div></div></div>
   </div>`;
 }
+
+const YAHOO_FASHION = [23000, 23140];  // Yahoo! Auctions categories: Fashion, and Accessories & Watches
 
 const SETTING_FIELDS = [
   ["fees.proxy_fee_usd", "Proxy service fee per item ($)"], ["fees.payment_fee_pct", "Payment fees (%)"],
@@ -380,6 +413,7 @@ function onBrandInput(e) {
   if (k === "enabled") b.enabled = t.checked;
   else if (k === "name") b.name = t.value.trim();
   else if (k === "archive_until") b.archive_until = Number(t.value) || 2012;
+  else if (k === "yahoo_fashion") { if (t.checked) b.yahoo_categories = [...YAHOO_FASHION]; else delete b.yahoo_categories; }
   else b[k] = t.value.split("\n").map(s => s.trim()).filter(Boolean);
 }
 
@@ -434,7 +468,7 @@ async function loadData() {
   } catch (e) {
     $("#status").textContent = "No scan results yet (" + e.message + "). They appear after the scanner's first run on GitHub.";
   }
-  renderStatus(); renderDeals(); renderMarket();
+  renderStatus(); renderDeals(); renderMarket(); renderLede();
 }
 
 async function loadConfig() {

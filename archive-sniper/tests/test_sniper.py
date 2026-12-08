@@ -73,9 +73,54 @@ class TextRules(unittest.TestCase):
             "アンダーカバー ボディバッグ": "bag",
             "dior homme 05aw raincoat": "coat",
             "ナンバーナイン": "other",
+            "【UNDERCOVER】 ニット 縮絨 パンツ 黒 2": "pants",
+            "NUMBER (N)INE DENIM パンツ（その他）": "denim",
+            "NUMBER (N)INE DENIM 両袖ロゴ プルオーバーパーカー M": "hoodie",
+            "UNDERCOVER◆ボトム/2/コットン/BLK": "pants",
+            "アンダーカバー スウェットシャツ": "hoodie",
+            "undercover tee shirt": "tee",
+            "ナンバーナイン パンツ ベルト付き": "pants",
+            "Dior Homme denim jacket": "jacket",
+            "アンダーカバー 1999-2000 Autumn Winter アノラックパーカー": "jacket",
+            "UNDERCOVER スタッズ ヒール サンダル ブーツカバー付き": "shoes",
+            "NUMBER(N)INE 03AWカート期 ベロアトラックジャケットセットアップ": "setup",
         }
         for title, want in cases.items():
             self.assertEqual(category(Text(title)), want, title)
+
+    def test_real_titles_kept_or_dropped(self):
+        """Titles from a real scan: car parts, other words that contain a brand's name, keyword lists,
+        other lines and other brands' items tagged on the site."""
+        settings = run.merged(run.DEFAULTS, CFG["settings"])
+        cases = [
+            ("NUMBER (N)INE ナンバーナイン 05AW カートコバーン期 モヘアニット", "Number (N)ine", None, True),
+            ("NUMBER (N)INE × MIIXI ストライプ ヘンリーネック シャツL", "Number (N)ine", None, True),
+            ("Supreme × UNDERCOVER ボックスロゴ パーカー", "Undercover", None, True),
+            ("【新品】NIKE sacai UNDERCOVER LDWaffle", "Undercover", None, True),
+            ("UNDERCOVER アンダーカバー 05SS ジャケット 検索用 ナンバーナイン ソロイスト ヒステリック", "Undercover", None, True),
+            ("BEAMS別注 UNDERCOVER ジャケット", "Undercover", "BEAMS BEAMS", True),
+            ("SWEAR スウェア ラバーソール ブーツ", "Swear London", None, True),
+            ("Craig Morrison Gen2 bug bag lazydoll", "Craig Morrison Bug Bag", None, True),
+            ("2UPJ-42142170]セルシオ(UCF31)エンジンアンダーカバー 中古", "Undercover", None, False),
+            ("FILA テニスウェア グラフィック Tシャツ", "Swear London", "FILA FILA", False),
+            ("kissmark スキースウェア スノーボードウェア 上下 ジャケット", "Swear London", None, False),
+            ("美品 フィットネスウェア 【Wstudio】 ダブルスタジオ ダンスウェア", "Swear London", None, False),
+            ("ラウンジリザード チェックシャツ フラボア RRL ナンバーナイン ロアーク オールドジョー CALEE", "Number (N)ine", None, False),
+            ("ヴィンテージ オンブレチェックジャケット ニルバーナ ナンバーナイン ワコマリア", "Number (N)ine", None, False),
+            ("Christian Dior MONSIEUR スウェット イエロー M", "Dior Homme", "Christian Dior", False),
+            ("RE：NUMBER (N)INE ナンバーナイン 復刻 アーガイル ニット 4", "Number (N)ine", None, False),
+            ("n(n) by NUMBER (N)INE ナンバーナイン オンブレチェックボアジャケット 3", "Number (N)ine", None, False),
+            ("TAKAHIROMIYASHITA TheSoloist. ジャケット", "Number (N)ine", None, False),
+            ("BUGBAG 装飾ツイードラメジャケット サテンリボン", "Craig Morrison Bug Bag", None, False),
+            ("Craig Morrison Gen2 bug bag lazydoll", "Craig Morrison", None, False),  # it's the bug bag entry's
+            ("Craig Morrison Gen2 bug bag lazydoll", "Craig Morrison Bug Bag", "クレイグモリソン Craig Morrison", True),
+            ("SWEAR スウェア ラバーソール ブーツ", "Swear London", "Swear", True),
+            ("UNDERCOVER ロゴ Tシャツ", "Undercover", "ZARA", False),
+        ]
+        for title, brand, tag, keep in cases:
+            raw = {"title": title, "price": 30000, "currency": "JPY", "brand_field": tag}
+            got = run.read_item(raw, "x", "JP", BRANDS[brand], CFG, settings, 1 / 150, "1")
+            self.assertEqual(got is not None, keep, f"{brand}: {title}")
 
     def test_seasons_and_archive(self):
         self.assertEqual(season(Text("UNDERCOVER AW05 jacket")), ("AW05", 2005))
@@ -308,6 +353,43 @@ class FailingSold:
         FailingSold.calls += 1
         self.http.count += 1
         raise RuntimeError("down")
+
+
+class SiteStatus(unittest.TestCase):
+    def test_a_site_whose_every_request_fails_shows_as_failed(self):
+        class Flaky:  # every search fails, and ending_soon has nothing to ask (as on Vinted)
+            key, label, region, active, sold = "flaky", "Flaky", "US", True, False
+
+            def __init__(self):
+                self.http, self.debug = mock.Mock(count=0), None
+
+            def queries(self, brand):
+                return [brand["name"]]
+
+            def search(self, q):
+                self.http.count += 1
+                raise RuntimeError("404")
+
+            def ending_soon(self, q):
+                return []
+
+        res = run.scan_source(Flaky(), [{"name": n} for n in "abcdef"], lambda *a: False)
+        self.assertFalse(res["status"]["ok"])
+        self.assertEqual(res["status"]["requests"], 3)  # gives up after three failures in a row
+
+    def test_yahoo_searches_a_brands_categories(self):
+        src = yahoo_auctions.YahooAuctions()
+        page = mock.Mock(text="<html>該当する商品はありません</html>")
+        src.http = mock.Mock(get=mock.Mock(return_value=page))
+        qs = src.queries({"name": "Undercover", "search_jp": ["アンダーカバー"], "yahoo_categories": [23000, 23140]})
+        src.search(qs[0])
+        urls = [c.args[0] for c in src.http.get.call_args_list]
+        self.assertEqual(len(urls), 2)
+        self.assertIn("auccat=23000", urls[0])
+        self.assertIn("auccat=23140", urls[1])
+        src.http.get.reset_mock()
+        src.search(src.queries({"name": "Number (N)ine", "search_jp": ["ナンバーナイン"]})[0])
+        self.assertNotIn("auccat", src.http.get.call_args.args[0])
 
 
 class EndToEnd(unittest.TestCase):

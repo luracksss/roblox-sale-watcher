@@ -20,7 +20,8 @@ from . import notify
 from .net import Blocked
 from .sources import ALL_SOURCES
 from .sources.base import iso, now
-from .textutil import Text, archive_signal, category, category_from_hint, lookalike, season
+from .textutil import (COLLAB, Text, archive_signal, category, category_from_hint, lookalike, other_brands, season,
+                       stuffed, tag_fits)
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = Path(os.environ.get("SNIPER_CONFIG") or ROOT / "brands.json")
@@ -59,7 +60,7 @@ def parse_iso(s: str | None) -> datetime | None:
 
 
 def brand_sig(b: dict) -> str:
-    keys = ("search_en", "search_jp", "match", "exclude")
+    keys = ("search_en", "search_jp", "match", "exclude", "yahoo_categories")
     return hashlib.sha1(json.dumps([b.get(k) for k in keys], ensure_ascii=False).encode()).hexdigest()[:10]
 
 
@@ -77,13 +78,19 @@ def read_item(raw: dict, src_key: str, region: str, brand: dict, cfg: dict, sett
     price = raw.get("price")
     if not title or not price:
         return None
-    full, only_title = Text(title, raw.get("brand_field")), Text(title)
+    tag = raw.get("brand_field")
+    full, only_title = Text(title, tag), Text(title)
     aliases = brand.get("match") or [brand["name"]]
-    if not full.any(aliases):
+    if not full.any_name(aliases):
         return None
     if full.any(brand.get("exclude")) or full.any(cfg.get("global_exclude")):
         return None
+    if tag and not COLLAB.search(only_title.n) and not tag_fits(tag, brand, cfg.get("brands") or []):
+        return None  # the site files it under another brand ("FILA" for "FILA テニスウェア")
     if lookalike(only_title, aliases):
+        return None
+    others = (cfg.get("_others") or {}).get(brand["name"])
+    if stuffed(only_title, aliases, others if others is not None else other_brands(brand, cfg.get("brands") or [])):
         return None
     price_usd = price * usd_per_jpy if raw.get("currency") == "JPY" else float(price)
     if price_usd < settings["min_price_usd"]:
@@ -103,16 +110,19 @@ def scan_source(src, brands: list[dict], due) -> dict:
     res = {"listings": [], "comps": {}, "fetched": {},
            "status": {"label": src.label, "region": src.region, "ok": True, "error": None, "listings": 0, "sold": 0}}
     st = res["status"]
-    failures = 0
+    failures = answered = 0
     last_ok = in_sold = sold_failed = False
 
     def attempt(fn, *args) -> list[dict]:
-        nonlocal failures, last_ok
+        nonlocal failures, answered, last_ok
         last_ok = False
+        asked = src.http.count
         try:
             got = fn(*args)
-            failures = 0
             last_ok = True
+            if src.http.count > asked:  # the site answered; a step with nothing to ask doesn't count
+                failures = 0
+                answered += 1
             return got
         except Blocked:
             raise
@@ -150,6 +160,8 @@ def scan_source(src, brands: list[dict], due) -> dict:
     except Exception as e:  # noqa: BLE001
         st.update(ok=False, error=short(e))
         sold_failed = sold_failed or in_sold
+    if st["ok"] and st["error"] and not answered:
+        st["ok"] = False  # every request it made failed
     # Sold prices failed for every brand tried: the caller waits before asking this site for them again.
     res["sold_failed"] = sold_failed and not res["comps"]
     st["listings"] = len(res["listings"])
@@ -193,6 +205,7 @@ def main() -> int:
     t = now()
     debug: list | None = [] if os.environ.get("SNIPER_DEBUG") == "1" else None
     brands = [b for b in cfg["brands"] if b.get("enabled", True) and b.get("name")]
+    cfg["_others"] = {b["name"]: other_brands(b, cfg["brands"]) for b in brands}
     by_name = {b["name"]: b for b in brands}
     enabled = cfg.get("sources") or {}
     sources = [S(debug) for S in ALL_SOURCES if enabled.get(S.key, True)]
