@@ -43,10 +43,13 @@ jobs:
         run: python -m sniper
       - name: Save results
         if: always()
+        env:
+          SNIPER_DEBUG: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
+          if [ -z "$SNIPER_DEBUG" ]; then rm -f data/debug.json; fi   # debug notes only on test branches
+          git add -A data
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -q -m "Archive sniper scan $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3 4; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 5)); done

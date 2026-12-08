@@ -11,3 +11,8 @@ The Leak Tracker's **Sale items** tab reads this file.
 - Discord alerts: **Settings → Secrets and variables → Actions → New repository secret**, name `DISCORD_WEBHOOK`,
   value = your Discord channel's webhook URL.
 - Offsale dates marked `"est": 1` are estimates (the item was already offsale when tracking started).
+
+## Also here: Archive Sniper
+
+Finds underpriced archive fashion on Yahoo! Auctions, Mercari, Yahoo! Flea Market and Vinted, compared with what
+the same pieces sold for. See [archive-sniper/README.md](archive-sniper/README.md).

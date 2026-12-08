@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive Sniper</title>
+<meta name="description" content="Underpriced archive fashion from Yahoo! Auctions, Mercari, Yahoo! Flea Market and Vinted, compared with what the same pieces sold for.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  terse, a buyer's tool: prices first, everything checkable.
+   IDEA   赤札 (akafuda), the red clearance tag Japanese shops hang on marked-down stock: every deal wears one.
+   PICTURE the deal wall itself: photo cards, each with its tag showing how far under market it is.
+   COLOUR  paper white and ink black, one tag red; dark mode is the same shop after closing.
+   TYPE    Archivo: wide black for the name and prices, normal width for text; Noto Sans JP for titles. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbfaf8,#0f0f10);--ink:light-dark(#131313,#efefec);--mute:light-dark(#5f5f5c,#a3a39e);
+  --line:light-dark(#e2e0db,#2a2a2c);--card:light-dark(#ffffff,#18181a);--chip:light-dark(#f0eee9,#222225);
+  --red:#e0201b;--red-ink:#fff;--great:light-dark(#131313,#efefec);--great-ink:light-dark(#fff,#111);
+  --ok:light-dark(#1d7a3a,#5fd38a);--bad:light-dark(#b3261e,#ff8a80);--focus:light-dark(#1f5eff,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 max(3vw,14px)}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0}
+.logo{font-weight:900;font-stretch:125%;font-size:22px;letter-spacing:-.01em;line-height:1;display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo i{display:inline-block;width:16px;height:22px;background:var(--red);clip-path:polygon(50% 0,100% 22%,100% 100%,0 100%,0 22%);position:relative}
+nav.tabs{display:flex;gap:4px;margin-left:auto}
+nav.tabs a{padding:9px 14px;border-radius:999px;text-decoration:none;font-weight:600;min-height:40px;display:inline-flex;align-items:center}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.status{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute);padding:0 0 10px}
+.dot{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--chip);white-space:nowrap}
+.dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.dot.bad::before{background:var(--bad)}
+main{padding:18px 0 60px}
+h1{font-weight:800;font-stretch:112%;font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:6px 0 4px;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.filters input[type=search]{flex:1 1 220px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.filters select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{color:var(--mute);font-size:14px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:1;background:var(--chip);display:block}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:10px;top:0;padding:16px 10px 8px;min-width:64px;text-align:center;font-weight:900;font-stretch:112%;line-height:1;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 7px),0 100%);padding-bottom:14px}
+.tag b{display:block;font-size:22px}.tag small{display:block;font-size:10px;letter-spacing:.04em;margin-top:3px;font-weight:700}
+.tag.insane{background:var(--red);color:var(--red-ink)}
+.tag.great{background:var(--great);color:var(--great-ink)}
+.tag.good{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.src{position:absolute;right:8px;bottom:8px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:color-mix(in srgb,var(--card) 88%,transparent)}
+.body{padding:11px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.meta{font-size:12.5px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap}
+.meta b{color:var(--ink);font-weight:700}
+.badge{font-size:11px;font-weight:700;padding:1px 7px;border-radius:5px;background:var(--chip);white-space:nowrap}
+.badge.arch{background:var(--ink);color:var(--bg)}
+.title{font-family:"Noto Sans JP","Archivo",sans-serif;font-size:14px;line-height:1.4;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price strong{font-size:22px;font-weight:800;font-stretch:108%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.price span{color:var(--mute);font-size:13px;white-space:nowrap}
+.vs{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.meter{height:6px;border-radius:3px;background:var(--chip);position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:3px}
+.meter.insane i{background:var(--red)}
+.links{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.links a,.links button{font-size:13px;font-weight:700;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
+.links a.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.salesbtn{border:0;background:none;padding:0;font-size:13px;color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.warn{font-size:12px;color:var(--bad);font-weight:600}
+.comps{font-size:12.5px;border-top:1px dashed var(--line);margin-top:6px;padding-top:6px}
+.comps li{display:flex;gap:8px;justify-content:space-between;padding:2px 0}
+.comps ul{list-style:none;margin:0;padding:0}
+.comps a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.comps .p{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+.more{display:block;margin:18px auto 0;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--ink);background:transparent;font-weight:700;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.mk h2{font-size:22px;font-weight:800;font-stretch:110%;margin:28px 0 6px}
+.spread{font-weight:700;color:var(--red)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.panel h2{font-size:19px;margin:0 0 10px;font-weight:800;font-stretch:110%}
+.brand-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand-head input.name{font-size:18px;font-weight:800;border:0;border-bottom:1px solid var(--line);background:transparent;padding:4px 0;flex:1 1 200px;min-height:40px}
+.field{margin-top:10px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.field .hint{font-weight:400;color:var(--mute)}
+.field textarea,.field input[type=text],.field input[type=password],.field input[type=number]{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 11px;font-family:inherit}
+.field textarea{min-height:44px;resize:vertical}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 18px}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-height:44px;cursor:pointer}
+.toggle input{width:20px;height:20px;accent-color:var(--ink)}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--line)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);margin-top:10px}
+.msg{font-size:14px}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+pre{overflow-x:auto;background:var(--chip);padding:10px;border-radius:10px;font-size:12px;max-height:260px}
+.small{font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:600px){header.top{position:static}nav.tabs{margin-left:0;width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .price strong{font-size:18px}.tag b{font-size:18px}.links a,.links button{padding:0 8px}table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="bar">
+    <a class="logo" href="#deals"><i aria-hidden="true"></i>ARCHIVE SNIPER</a>
+    <nav class="tabs" aria-label="Pages">
+      <a href="#deals" data-tab="deals">Deals</a>
+      <a href="#market" data-tab="market">Market prices</a>
+      <a href="#brands" data-tab="brands">Brands</a>
+    </nav>
+  </div>
+  <div class="status" id="status">Loading the latest scan…</div>
+</div></header>
+
+<main class="wrap">
+  <section id="view-deals">
+    <h1 id="headline">Finding underpriced archive pieces…</h1>
+    <p class="lede" id="lede">Listings from Yahoo! Auctions, Yahoo! Flea Market, Mercari Japan, Mercari US and Vinted US, compared with what the same brand and item type actually sold for.</p>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search titles: scab, 05AW, ボンテージ…" aria-label="Search titles">
+      <select id="tier" aria-label="Deal level">
+        <option value="deals">Deals only</option><option value="insane">Insane only (60%+ under)</option>
+        <option value="great">Great and better</option><option value="all">Everything found</option>
+      </select>
+      <select id="region" aria-label="Where"><option value="">Japan + US</option><option value="JP">Japan</option><option value="US">US</option></select>
+      <select id="sort" aria-label="Sort">
+        <option value="deal">Best deal first</option><option value="new">Newest first</option>
+        <option value="ending">Auctions ending soonest</option><option value="cheap">Cheapest delivered</option>
+      </select>
+      <label class="toggle"><input type="checkbox" id="archOnly"> Archive only</label>
+      <label class="toggle"><input type="checkbox" id="noAuctions"> Buy now only</label>
+    </div>
+    <div class="chips" id="brandChips" aria-label="Brands" style="margin:-4px 0 14px"></div>
+    <p class="count" id="count"></p>
+    <div class="grid" id="grid"></div>
+    <button class="more" id="more" hidden>Show more</button>
+  </section>
+
+  <section id="view-market" hidden class="mk">
+    <h1>What these pieces actually sell for</h1>
+    <p class="lede">Median sold prices in US dollars, from Mercari US and eBay (US) and from Yahoo! closed auctions and Mercari Japan (Japan). Middle half of sales in brackets. A big Japan-to-US gap is where the deals are.</p>
+    <div id="marketTables"></div>
+  </section>
+
+  <section id="view-brands" hidden>
+    <h1>Brands and settings</h1>
+    <p class="lede">What the scanner searches for. Japanese searches go to Yahoo! and Mercari Japan, English ones to Mercari US, Vinted and eBay. A listing only counts when its title has one of the brand's “must contain” words and none of its “skip” words.</p>
+    <div id="brandList"></div>
+    <button class="btn ghost" id="addBrand" type="button">+ Add a brand</button>
+
+    <div class="panel" style="margin-top:18px">
+      <h2>Costs and deal levels</h2>
+      <div class="cols" id="settingsForm"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Save to GitHub</h2>
+      <p class="small">Saving writes <code>archive-sniper/brands.json</code> to your repository, and the scanner runs with the new brands within a few minutes. It needs a GitHub token: create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> for <b>only this repository</b> with <b>Contents: Read and write</b> and <b>Actions: Read and write</b>. It's kept in this browser only.</p>
+      <div class="field"><label for="token">GitHub token</label><input type="password" id="token" autocomplete="off" placeholder="github_pat_…"></div>
+      <p class="small">No token? Copy the brand list and paste it into <a id="editLink" target="_blank" rel="noopener" href="#">brands.json on GitHub</a>.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="save" type="button">Save brands</button>
+      <button class="btn ghost" id="scanNow" type="button">Scan now</button>
+      <button class="btn ghost" id="copy" type="button">Copy brand list</button>
+      <span class="msg" id="saveMsg" role="status"></span>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const REPO = {owner: "luracksss", name: "roblox-sale-watcher", branch: "main"};
+const RAW = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.name}/${REPO.branch}/archive-sniper/`;
+const params = new URLSearchParams(location.search);
+const DATA_URL = params.get("data") || RAW + "data/deals.json";
+const CONFIG_URL = params.get("config") || RAW + "brands.json";
+const API = `https://api.github.com/repos/${REPO.owner}/${REPO.name}`;
+const LABELS = {yahoo_auctions: "Yahoo! Auctions", yahoo_flea: "Yahoo! Flea", mercari_jp: "Mercari JP", mercari_us: "Mercari US", vinted_us: "Vinted", ebay_sold: "eBay sold"};
+const TIER_RANK = {good: 1, great: 2, insane: 3};
+const PAGE = 60;
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const store = {get(k, d) { try { const v = localStorage.getItem("sniper." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+               set(k, v) { try { localStorage.setItem("sniper." + k, JSON.stringify(v)); } catch {} }};
+const usd = n => n == null ? "–" : "$" + Math.round(n).toLocaleString("en-US");
+const yen = n => "¥" + Math.round(n).toLocaleString("en-US");
+const ago = iso => {
+  if (!iso) return "";
+  const m = (Date.now() - Date.parse(iso)) / 60000;
+  if (m < 1) return "just now"; if (m < 60) return Math.round(m) + " min ago";
+  if (m < 1440) return Math.round(m / 60) + " h ago"; return Math.round(m / 1440) + " d ago";
+};
+const until = iso => {
+  const m = (Date.parse(iso) - Date.now()) / 60000;
+  if (!(m > 0)) return "ended"; if (m < 60) return Math.round(m) + " min left";
+  if (m < 1440) return Math.round(m / 60) + " h left"; return Math.round(m / 1440) + " d left";
+};
+
+function proxyLinks(x) {
+  const rid = x.id.split(":").slice(1).join(":");
+  if (x.source === "yahoo_auctions") return [["Buyee", `https://buyee.jp/item/jdirectitems/auction/${rid}`], ["ZenMarket", `https://zenmarket.jp/en/auction.aspx?itemCode=${rid}`]];
+  if (x.source === "mercari_jp" && !x.shops) return [["Buyee", `https://buyee.jp/mercari/item/${rid}`], ["ZenMarket", `https://zenmarket.jp/en/mercariproduct.aspx?itemCode=${rid}`]];
+  if (x.source === "yahoo_flea") return [["Buyee", `https://buyee.jp/paypayfleamarket/item/${rid}`]];
+  return [];
+}
+const safeUrl = u => /^https:\/\//.test(u || "") ? u : "#";
+
+// ---- state ----
+let data = null, config = null, configSha = null, shown = PAGE;
+const ui = Object.assign({q: "", tier: "deals", region: "", sort: "deal", archOnly: false, noAuctions: false, brands: []}, store.get("ui", {}));
+
+// ---- deals view ----
+function filtered() {
+  if (!data) return [];
+  const q = ui.q.trim().toLowerCase();
+  const names = data.brands.map(b => b.name), picked = ui.brands.filter(b => names.includes(b));
+  let xs = data.listings.filter(x => {
+    if (picked.length && !picked.includes(x.brand)) return false;
+    if (ui.region && x.region !== ui.region) return false;
+    if (ui.archOnly && !x.archive) return false;
+    if (ui.noAuctions && x.auction && !x.buy_now) return false;
+    if (x.auction && x.ends_at && Date.parse(x.ends_at) < Date.now()) return false;
+    const r = TIER_RANK[x.tier] || 0;
+    if (ui.tier === "deals" && !r) return false;
+    if (ui.tier === "insane" && r < 3) return false;
+    if (ui.tier === "great" && r < 2) return false;
+    if (q && !(x.title + " " + x.brand + " " + (x.season || "") + " " + x.category).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const by = {
+    deal: (a, b) => (a.ratio ?? 9) - (b.ratio ?? 9),
+    new: (a, b) => Date.parse(b.listed_at || b.first_seen) - Date.parse(a.listed_at || a.first_seen),
+    ending: (a, b) => (a.ends_at ? Date.parse(a.ends_at) : 9e15) - (b.ends_at ? Date.parse(b.ends_at) : 9e15),
+    cheap: (a, b) => a.landed_usd - b.landed_usd,
+  }[ui.sort];
+  return xs.sort(by);
+}
+
+function card(x) {
+  const off = x.ratio != null ? Math.round((1 - x.ratio) * 100) : null;
+  const tag = x.tier ? `<div class="tag ${x.tier}"><b>−${off}%</b><small>${x.tier.toUpperCase()}</small></div>` : "";
+  const img = x.image ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(safeUrl(x.image))}" alt="">` : "";
+  const price = x.currency === "JPY" ? `<strong>${yen(x.price)}</strong><span>${usd(x.price_usd)}</span>` : `<strong>${usd(x.price)}</strong>`;
+  const was = x.was_price ? `<span>was ${x.currency === "JPY" ? yen(x.was_price) : usd(x.was_price)}</span>` : "";
+  const m = x.market;
+  const vs = m ? `You pay ≈ <b>${usd(x.landed_usd)}</b> · sells for <b>${usd(m.median)}</b> <span title="middle half of sales: ${usd(m.low)}–${usd(m.high)}"><button type="button" class="salesbtn" data-comps="${esc(x.id)}" aria-expanded="false">${m.n} ${m.region === "US" ? "US" : "Japan"} sales${m.season ? ", same season" : ""}</button></span>`
+              : `You pay ≈ <b>${usd(x.landed_usd)}</b> · not enough sales to compare`;
+  const fill = m ? Math.min(100, Math.round((m.region === "US" ? x.landed_usd : x.price_usd) / m.median * 100)) : 0;
+  const when = x.auction && x.ends_at ? `Auction · ${x.bids ? x.bids + " bids · " : ""}${until(x.ends_at)}${x.buy_now ? " · buy now " + yen(x.buy_now) : ""}` : `Listed ${ago(x.listed_at || x.first_seen)}`;
+  const links = [["Open", x.url], ...proxyLinks(x)].map(([n, u], i) => `<a class="${i ? "" : "go"}" href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(n)}</a>`).join("");
+  return `<article class="card">
+    <a class="ph" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener" aria-label="Open listing">${img}${tag}<span class="src">${esc(LABELS[x.source] || x.source)}</span></a>
+    <div class="body">
+      <div class="meta"><b>${esc(x.brand)}</b><span>${esc(x.category)}</span>${x.season ? `<span class="badge">${esc(x.season)}</span>` : ""}${x.archive === "yes" ? `<span class="badge arch">archive</span>` : x.archive === "maybe" ? `<span class="badge">archive?</span>` : ""}${x.size ? `<span>size ${esc(x.size)}</span>` : ""}</div>
+      <p class="title" title="${esc(x.title)}">${esc(x.title)}</p>
+      <div class="price">${price}${was}</div>
+      <div class="vs">${vs}</div>
+      ${m ? `<div class="meter ${x.tier || ""}" title="what you pay as a share of the market price"><i style="width:${fill}%"></i></div>` : ""}
+      ${x.check ? `<div class="warn">Very cheap for this: check it's the real, whole item.</div>` : ""}
+      <div class="meta">${esc(when)}</div>
+      <div class="links">${links}</div>
+      <div class="comps" data-for="${esc(x.id)}" hidden></div>
+    </div>
+  </article>`;
+}
+
+function renderDeals() {
+  const xs = filtered();
+  const n = data ? data.listings.length : 0;
+  $("#grid").innerHTML = xs.length ? xs.slice(0, shown).map(card).join("")
+    : `<div class="empty">${data ? "Nothing matches these filters right now. Try “Everything found”, or another brand." : "No scan has been saved yet."}</div>`;
+  $("#more").hidden = xs.length <= shown;
+  $("#count").textContent = data ? `${xs.length} shown of ${n} listings from the last ${data.settings.keep_days} days` : "";
+  const insane = data ? data.listings.filter(x => x.tier === "insane" && !(x.auction && x.ends_at && Date.parse(x.ends_at) < Date.now())).length : 0;
+  $("#headline").textContent = data ? (insane ? `${insane} listing${insane === 1 ? " is" : "s are"} 60% or more under market` : "No 60%-under deals right now") : "Finding underpriced archive pieces…";
+  for (const [k, v] of Object.entries({q: ui.q, tier: ui.tier, region: ui.region, sort: ui.sort})) $("#" + k).value = v;
+  $("#archOnly").checked = ui.archOnly; $("#noAuctions").checked = ui.noAuctions;
+  const names = data ? data.brands.filter(b => b.enabled).map(b => b.name) : [];
+  $("#brandChips").innerHTML = names.map(b => `<button type="button" class="chip" aria-pressed="${ui.brands.includes(b)}" data-brand="${esc(b)}">${esc(b)}</button>`).join("");
+}
+
+function showComps(id) {
+  const box = document.querySelector(`.comps[data-for="${CSS.escape(id)}"]`);
+  if (!box) return;
+  const btn = document.querySelector(`.salesbtn[data-comps="${CSS.escape(id)}"]`);
+  if (!box.hidden) { box.hidden = true; btn?.setAttribute("aria-expanded", "false"); return; }
+  const x = data.listings.find(l => l.id === id);
+  const m = x.market;
+  const comps = data.comps.filter(c => c.brand === x.brand && c.category === x.category && c.region === m.region && (!m.season || c.season === x.season))
+    .sort((a, b) => Date.parse(b.sold_at || 0) - Date.parse(a.sold_at || 0)).slice(0, 12);
+  box.innerHTML = `<ul>${comps.map(c => `<li><a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener" title="${esc(c.title)}">${esc(c.title)}</a><span class="p">${usd(c.price_usd)}</span></li>`).join("")}</ul>`;
+  box.hidden = false; btn?.setAttribute("aria-expanded", "true");
+}
+
+// ---- market view ----
+function renderMarket() {
+  if (!data) return;
+  const out = Object.entries(data.market).map(([brand, cats]) => {
+    const rows = Object.entries(cats).map(([cat, r]) => {
+      const us = r.US, jp = r.JP, gap = us && jp ? Math.round((1 - jp.median / us.median) * 100) : null;
+      return `<tr><td>${esc(cat)}</td>
+        <td class="n">${us ? `${usd(us.median)} <span class="small">(${usd(us.low)}–${usd(us.high)}) · ${us.n}</span>` : "–"}</td>
+        <td class="n">${jp ? `${usd(jp.median)} <span class="small">(${usd(jp.low)}–${usd(jp.high)}) · ${jp.n}</span>` : "–"}</td>
+        <td class="n">${gap != null ? `<span class="${gap >= 30 ? "spread" : ""}">${gap > 0 ? gap + "% cheaper" : Math.abs(gap) + "% dearer"}</span>` : "–"}</td></tr>`;
+    }).join("");
+    return `<h2>${esc(brand)}</h2><div class="scroll"><table><thead><tr><th>Item</th><th class="n">US sold</th><th class="n">Japan sold</th><th class="n">Japan vs US</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }).join("");
+  $("#marketTables").innerHTML = out || `<div class="empty">No sold prices yet: they're collected every few hours.</div>`;
+}
+
+// ---- status ----
+function renderStatus() {
+  if (!data) return;
+  const chips = Object.entries(data.sources).map(([k, s]) =>
+    `<span class="dot ${s.ok ? "" : "bad"}" title="${esc(s.ok ? `${s.listings} listings, ${s.sold} sold prices` : (s.error || "failed") + (s.last_ok ? " · last worked " + ago(s.last_ok) : ""))}">${esc(s.label)}${s.ok ? "" : " · " + (s.blocked ? "blocked" : "error")}</span>`).join("");
+  $("#status").innerHTML = `<span>Scanned ${esc(ago(data.updated))} · ¥${esc(data.fx.jpy_per_usd)} = $1</span>${chips}`;
+}
+
+// ---- brands view ----
+const LIST_FIELDS = [["search_jp", "Japanese searches", "one per line, e.g. アンダーカバー"], ["search_en", "English searches", "one per line"],
+  ["match", "Title must contain one of", "brand spellings, Japanese and English"], ["exclude", "Skip titles with", "collabs and lines you don't want"],
+  ["archive_words", "Archive words", "season names, era words"]];
+
+function brandPanel(b, i) {
+  const f = ([key, label, hint]) => `<div class="field"><label for="b${i}-${key}">${label} <span class="hint">${hint}</span></label>
+    <textarea id="b${i}-${key}" data-i="${i}" data-k="${key}" rows="${Math.min(5, Math.max(2, (b[key] || []).length))}">${esc((b[key] || []).join("\n"))}</textarea></div>`;
+  return `<div class="panel" data-brand-i="${i}">
+    <div class="brand-head"><input class="name" aria-label="Brand name" data-i="${i}" data-k="name" value="${esc(b.name)}">
+      <label class="toggle"><input type="checkbox" data-i="${i}" data-k="enabled" ${b.enabled !== false ? "checked" : ""}> Scan</label>
+      <button type="button" class="btn danger" data-remove="${i}">Remove</button></div>
+    <div class="cols">${LIST_FIELDS.map(f).join("")}
+      <div class="field"><label for="b${i}-until">Archive up to year <span class="hint">later seasons aren't archive</span></label>
+        <input type="number" id="b${i}-until" data-i="${i}" data-k="archive_until" value="${esc(b.archive_until || 2012)}" min="1980" max="2030"></div></div>
+  </div>`;
+}
+
+const SETTING_FIELDS = [
+  ["fees.proxy_fee_usd", "Proxy service fee per item ($)"], ["fees.payment_fee_pct", "Payment fees (%)"],
+  ["fees.jp_domestic_shipping_jpy", "Shipping inside Japan when not free (¥)"], ["fees.import_duty_pct", "US import duty (%)"],
+  ["fees.intl_shipping_usd.default", "Japan → US shipping, default ($)"], ["fees.us_shipping_usd", "US shipping when not free ($)"],
+  ["tiers.insane", "“Insane”: you pay at most this share of market"], ["tiers.great", "“Great”: at most"], ["tiers.good", "“Good”: at most"],
+  ["min_comps", "Sales needed to judge a price"], ["min_price_usd", "Ignore listings under ($)"]];
+const getPath = (o, p) => p.split(".").reduce((a, k) => a?.[k], o);
+const setPath = (o, p, v) => { const ks = p.split("."); let a = o; ks.slice(0, -1).forEach(k => a = a[k] ??= {}); a[ks.at(-1)] = v; };
+
+function renderBrands() {
+  if (!config) { $("#brandList").innerHTML = `<div class="empty">Loading brands.json…</div>`; return; }
+  $("#brandList").innerHTML = config.brands.map(brandPanel).join("");
+  $("#settingsForm").innerHTML = SETTING_FIELDS.map(([p, label]) => `<div class="field"><label for="s-${p}">${label}</label>
+    <input type="number" step="any" id="s-${p}" data-setting="${p}" value="${esc(getPath(config.settings, p))}"></div>`).join("");
+  $("#token").value = store.get("token", "");
+  $("#editLink").href = `https://github.com/${REPO.owner}/${REPO.name}/edit/${REPO.branch}/archive-sniper/brands.json`;
+}
+
+function onBrandInput(e) {
+  const t = e.target, i = t.dataset.i, k = t.dataset.k;
+  if (t.dataset.setting) { setPath(config.settings, t.dataset.setting, Number(t.value)); return; }
+  if (i == null || !k) return;
+  const b = config.brands[i];
+  if (k === "enabled") b.enabled = t.checked;
+  else if (k === "name") b.name = t.value.trim();
+  else if (k === "archive_until") b.archive_until = Number(t.value) || 2012;
+  else b[k] = t.value.split("\n").map(s => s.trim()).filter(Boolean);
+}
+
+function configText() { return JSON.stringify(config, null, 2) + "\n"; }
+function say(text, kind) { const m = $("#saveMsg"); m.textContent = text; m.className = "msg " + (kind || ""); }
+
+async function gh(path, opts = {}) {
+  const token = $("#token").value.trim();
+  if (!token) throw new Error("Paste a GitHub token first.");
+  store.set("token", token);
+  const r = await fetch(API + path, {...opts, headers: {Accept: "application/vnd.github+json", Authorization: "Bearer " + token, ...(opts.headers || {})}});
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(`GitHub said ${r.status}: ${j.message || r.statusText}`); }
+  return r.status === 204 ? null : r.json();
+}
+
+async function save() {
+  const bad = config.brands.find(b => !b.name || !(b.search_en?.length || b.search_jp?.length));
+  if (bad) { say("Every brand needs a name and at least one search.", "err"); return; }
+  say("Saving…");
+  try {
+    const cur = await gh(`/contents/archive-sniper/brands.json?ref=${REPO.branch}`);
+    const bytes = new TextEncoder().encode(configText());
+    let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+    await gh(`/contents/archive-sniper/brands.json`, {method: "PUT", body: JSON.stringify({message: "Update archive sniper brands", content: btoa(bin), sha: cur.sha, branch: REPO.branch})});
+    say("Saved. The scanner picks up the change within a few minutes.", "ok");
+  } catch (e) { say(e.message, "err"); }
+}
+
+async function scanNow() {
+  say("Starting a scan…");
+  try {
+    await gh(`/actions/workflows/archive-sniper.yml/dispatches`, {method: "POST", body: JSON.stringify({ref: REPO.branch})});
+    say("Scan started. New results show up here in about five minutes.", "ok");
+  } catch (e) { say(e.message, "err"); }
+}
+
+// ---- routing and loading ----
+function route() {
+  const tab = ["deals", "market", "brands"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "deals";
+  for (const t of ["deals", "market", "brands"]) $("#view-" + t).hidden = t !== tab;
+  scrollTo(0, 0);
+  document.querySelectorAll("nav.tabs a").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (tab === "brands" && !config) loadConfig();
+}
+
+async function loadData() {
+  try {
+    const r = await fetch(DATA_URL + (DATA_URL.includes("?") ? "&" : "?") + "t=" + Math.floor(Date.now() / 60000), {cache: "no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    data = await r.json();
+    data.listings ||= []; data.comps ||= []; data.market ||= {}; data.brands ||= [];
+  } catch (e) {
+    $("#status").textContent = "No scan results yet (" + e.message + "). They appear after the scanner's first run on GitHub.";
+  }
+  renderStatus(); renderDeals(); renderMarket();
+}
+
+async function loadConfig() {
+  try {
+    const r = await fetch(CONFIG_URL + (CONFIG_URL.includes("?") ? "&" : "?") + "t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    config = await r.json();
+  } catch (e) { $("#brandList").innerHTML = `<div class="empty">Couldn't load brands.json (${esc(e.message)}).</div>`; return; }
+  renderBrands();
+}
+
+// ---- events ----
+const persist = () => { store.set("ui", ui); shown = PAGE; renderDeals(); };
+$("#q").addEventListener("input", e => { ui.q = e.target.value; persist(); });
+for (const k of ["tier", "region", "sort"]) $("#" + k).addEventListener("change", e => { ui[k] = e.target.value; persist(); });
+for (const k of ["archOnly", "noAuctions"]) $("#" + k).addEventListener("change", e => { ui[k] = e.target.checked; persist(); });
+$("#brandChips").addEventListener("click", e => {
+  const b = e.target.closest("[data-brand]")?.dataset.brand; if (!b) return;
+  ui.brands = ui.brands.includes(b) ? ui.brands.filter(x => x !== b) : [...ui.brands, b]; persist();
+});
+$("#grid").addEventListener("click", e => { const id = e.target.closest("[data-comps]")?.dataset.comps; if (id) showComps(id); });
+$("#more").addEventListener("click", () => { shown += PAGE; renderDeals(); });
+$("#brandList").addEventListener("input", onBrandInput);
+$("#brandList").addEventListener("change", onBrandInput);
+$("#settingsForm").addEventListener("input", onBrandInput);
+$("#brandList").addEventListener("click", e => {
+  const i = e.target.closest("[data-remove]")?.dataset.remove; if (i == null) return;
+  config.brands.splice(Number(i), 1); renderBrands(); say("Removed. Save to apply.");
+});
+$("#addBrand").addEventListener("click", () => {
+  if (!config) return;
+  config.brands.push({name: "New brand", enabled: true, search_en: [], search_jp: [], match: [], exclude: [], archive_words: [], archive_until: 2012});
+  renderBrands();
+  const panels = document.querySelectorAll("[data-brand-i]"); const last = panels[panels.length - 1];
+  last.scrollIntoView({behavior: "smooth", block: "center"}); last.querySelector("input.name").select();
+});
+$("#save").addEventListener("click", save);
+$("#scanNow").addEventListener("click", scanNow);
+$("#copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(configText()); say("Copied. Paste it over brands.json on GitHub.", "ok"); }
+  catch { say("Couldn't copy here: use the GitHub link instead.", "err"); }
+});
+$("#token").addEventListener("change", e => store.set("token", e.target.value.trim()));
+addEventListener("hashchange", route);
+setInterval(() => { if (!document.hidden && $("#view-deals").hidden === false) loadData(); }, 5 * 60000);
+
+route();
+loadData();
+}
+</script>
+</body>
+</html>

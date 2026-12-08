@@ -215,8 +215,8 @@ def main() -> int:
                  and c.get("brand") not in results.get(c.get("source"), {}).get("comps", {})]
     for key, res in results.items():
         for brand_name, items in res["comps"].items():
-            comps_raw += [{**{k: it.get(k) for k in RAW_FIELDS}, "id": f"{key}:{it['id']}", "source": key,
-                           "brand": brand_name} for it in items[:150]]
+            comps_raw += [{**{k: it.get(k) for k in RAW_FIELDS if k != "image"}, "id": f"{key}:{it['id']}",
+                           "source": key, "brand": brand_name} for it in items[:120]]
             fetched_meta.setdefault(key, {})[brand_name] = res["fetched"][brand_name]
     region_of = {S.key: S.region for S in ALL_SOURCES}
     comps, seen = [], set()
