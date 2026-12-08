@@ -36,7 +36,7 @@ Edit them on the website's **Brands** tab, or in [`brands.json`](brands.json). F
 | Field | What it does |
 | --- | --- |
 | `search_jp` | Searches for Yahoo! and Mercari Japan (`アンダーカバー`, `undercover`) |
-| `search_en` | Searches for Mercari US, Vinted and eBay |
+| `search_en` | Searches for Mercari US, Vinted, Grailed and eBay |
 | `match` | A title (or the site's brand tag) must contain one of these, so search noise is dropped |
 | `exclude` | Skip titles with any of these (collabs, diffusion lines, cosmetics) |
 | `archive_words` | Words that mark an archive piece (season names, `本人期`, `エディ期`) |
