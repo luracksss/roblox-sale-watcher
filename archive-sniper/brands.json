@@ -1,0 +1,105 @@
+{
+  "settings": {
+    "min_price_usd": 15,
+    "keep_days": 7,
+    "min_comps": 3,
+    "comps_refresh_hours": 6,
+    "tiers": { "insane": 0.4, "great": 0.6, "good": 0.8 },
+    "alert_tier": "insane",
+    "alert_auction_hours": 6,
+    "max_alerts": 8,
+    "fees": {
+      "jp_domestic_shipping_jpy": 900,
+      "proxy_fee_usd": 5,
+      "payment_fee_pct": 4,
+      "import_duty_pct": 15,
+      "us_shipping_usd": 8,
+      "intl_shipping_usd": {
+        "default": 30, "tee": 18, "shirt": 20, "knit": 26, "hoodie": 28, "vest": 24, "jacket": 40,
+        "leather jacket": 50, "coat": 50, "setup": 45, "pants": 26, "denim": 28, "shorts": 20, "skirt": 20,
+        "dress": 24, "boots": 55, "shoes": 45, "bag": 34, "wallet": 16, "belt": 16, "hat": 18, "accessory": 15
+      }
+    }
+  },
+  "sources": {
+    "yahoo_auctions": true,
+    "yahoo_flea": true,
+    "mercari_jp": true,
+    "mercari_us": true,
+    "vinted_us": true,
+    "ebay_sold": true
+  },
+  "global_exclude": [
+    "ショッパー", "紙袋", "ショップ袋", "空箱", "箱のみ", "カタログ", "ノベルティ", "ステッカー", "タグのみ", "ハンガー",
+    "偽物", "コピー品", "キッズ", "ベビー", "shopping bag", "paper bag", "box only", "empty box", "sticker", "hanger",
+    "catalog", "fake", "kids", "baby", "toddler"
+  ],
+  "brands": [
+    {
+      "name": "Undercover",
+      "enabled": true,
+      "search_en": ["undercover"],
+      "search_jp": ["アンダーカバー", "undercover"],
+      "match": ["undercover", "under cover", "アンダーカバー", "undercoverism", "アンダーカバイズム", "jun takahashi"],
+      "exclude": ["gu", "ジーユー", "uniqlo", "ユニクロ", "uu", "sue undercover", "スーアンダーカバー", "undercover cop",
+                  "undercover police", "costume", "コスプレ"],
+      "archive_until": 2010,
+      "archive_words": ["scab", "スキャブ", "but beautiful", "バットビューティフル", "arts & crafts", "arts and crafts",
+                        "melting pot", "メルティングポット", "languid", "ラングイッド", "witch's cell division", "guruguru",
+                        "グルグル", "paper doll", "ペーパードール", "undercoverism", "アンダーカバイズム"]
+    },
+    {
+      "name": "Number (N)ine",
+      "enabled": true,
+      "search_en": ["number (n)ine", "number nine"],
+      "search_jp": ["ナンバーナイン", "number (n)ine"],
+      "match": ["number (n)ine", "number nine", "numbernine", "ナンバーナイン", "takahiro miyashita"],
+      "exclude": [],
+      "archive_until": 2009,
+      "archive_words": ["本人期", "宮下期", "宮下", "miyashita", "kurt cobain", "カートコバーン", "touch me i'm sick",
+                        "the high streets", "a closed feeling", "give peace a chance", "marlboro", "マルボロ"]
+    },
+    {
+      "name": "Swear London",
+      "enabled": true,
+      "search_en": ["swear london", "swear alternative"],
+      "search_jp": ["スウェア", "swear london"],
+      "match": ["swear london", "swear alternative", "スウェア", "スウエア"],
+      "exclude": [],
+      "archive_until": 2010,
+      "archive_words": ["swear alternative", "made in england", "英国製", "デッドストック", "deadstock"]
+    },
+    {
+      "name": "Dior Homme",
+      "enabled": true,
+      "search_en": ["dior homme"],
+      "search_jp": ["ディオールオム", "dior homme"],
+      "match": ["dior", "ディオール"],
+      "exclude": ["香水", "perfume", "parfum", "fragrance", "cologne", "eau de", "edt", "edp", "コスメ", "リップ", "口紅",
+                  "lipstick", "ファンデーション", "foundation", "マスカラ", "mascara", "アイシャドウ", "eyeshadow",
+                  "ネイル", "nail", "sauvage", "ソヴァージュ", "サンプル", "sample", "miss dior", "ミスディオール",
+                  "addict", "アディクト", "baby dior", "ベビーディオール", "novelty", "mirror", "ミラー"],
+      "archive_until": 2007,
+      "archive_words": ["hedi", "エディ", "エディ期", "slimane", "スリマン"]
+    },
+    {
+      "name": "Craig Morrison",
+      "enabled": true,
+      "search_en": ["craig morrison"],
+      "search_jp": ["クレイグモリソン", "craig morrison"],
+      "match": ["craig morrison", "クレイグモリソン"],
+      "exclude": [],
+      "always_archive": true,
+      "archive_words": []
+    },
+    {
+      "name": "Bug Bag",
+      "enabled": true,
+      "search_en": ["bug bag"],
+      "search_jp": ["bug bag"],
+      "match": ["bug bag"],
+      "exclude": [],
+      "archive_words": []
+    }
+  ]
+}
