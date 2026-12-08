@@ -103,7 +103,7 @@ def first(d: dict, *keys):
 
 def image_of(d: dict) -> str | None:
     """The first picture URL in a listing-like dict, wherever the site keeps it."""
-    for k in ("thumbnailImageUrl", "thumbnailUrl", "thumbnail", "imageUrl", "image", "img", "photo", "photos",
+    for k in ("thumbnailImageUrl", "thumbnailUrl", "thumbnail", "imageUrl", "image", "img", "cover_photo", "photo", "photos",
               "thumbnails", "images", "imageUrls", "itemImage"):
         v = d.get(k)
         while isinstance(v, list) and v:
@@ -122,10 +122,12 @@ class Source:
     currency = "USD"
     active = True          # finds listings for sale
     sold = False           # finds sold prices for the market comparison
+    market = ""            # which market those sold prices count for: "grailed", "us" or "jp" (default: by region)
     gap = 2.5              # seconds between requests to this site
     lang = "en-US,en;q=0.9"
 
     def __init__(self, debug: list | None = None):
+        self.market = self.market or ("jp" if self.region == "JP" else "us")
         self.debug = debug
         self.http = Fetcher(self.key, self.gap, self.lang, debug)
 

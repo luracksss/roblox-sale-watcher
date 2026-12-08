@@ -20,7 +20,7 @@ from . import notify
 from .net import Blocked
 from .sources import ALL_SOURCES
 from .sources.base import iso, now
-from .textutil import Text, archive_signal, category, lookalike, season
+from .textutil import Text, archive_signal, category, category_from_hint, lookalike, season
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = Path(os.environ.get("SNIPER_CONFIG") or ROOT / "brands.json")
@@ -30,6 +30,7 @@ FALLBACK_USD_PER_JPY = 1 / 150
 
 DEFAULTS = {
     "min_price_usd": 15, "keep_days": 7, "max_per_brand": 300, "min_comps": 3, "comps_refresh_hours": 6,
+    "market_order": ["grailed", "us", "jp"],
     "tiers": {"insane": 0.4, "great": 0.6, "good": 0.8},
     "alert_tier": "insane", "alert_auction_hours": 6, "max_alerts": 8,
     "fees": {"jp_domestic_shipping_jpy": 900, "proxy_fee_usd": 5, "payment_fee_pct": 4, "import_duty_pct": 15,
@@ -37,7 +38,7 @@ DEFAULTS = {
 }
 # Fields kept from a marketplace's reply, so every scan can re-read old listings with the current rules.
 RAW_FIELDS = ("title", "url", "image", "price", "currency", "brand_field", "size", "auction", "bids", "buy_now",
-              "ends_at", "listed_at", "sold_at", "free_ship", "fees_included", "shops")
+              "ends_at", "listed_at", "sold_at", "free_ship", "fees_included", "shops", "category_hint")
 
 
 def merged(base: dict, over: dict) -> dict:
@@ -89,7 +90,8 @@ def read_item(raw: dict, src_key: str, region: str, brand: dict, cfg: dict, sett
     found = season(only_title)
     item = {"id": f"{src_key}:{rid}", "source": src_key, "region": region, "brand": brand["name"]}
     item.update({k: raw[k] for k in RAW_FIELDS if raw.get(k) not in (None, "", False)})
-    item.update(title=title, price_usd=round(price_usd, 2), category=category(only_title),
+    item.update(title=title, price_usd=round(price_usd, 2),
+                category=category_from_hint(raw.get("category_hint")) or category(only_title),
                 season=found[0] if found else None, archive=archive_signal(only_title, brand, found))
     return item
 
@@ -219,6 +221,7 @@ def main() -> int:
                            "source": key, "brand": brand_name} for it in items[:120]]
             fetched_meta.setdefault(key, {})[brand_name] = res["fetched"][brand_name]
     region_of = {S.key: S.region for S in ALL_SOURCES}
+    ref_of = {S.key: getattr(S, "market", "") or ("jp" if S.region == "JP" else "us") for S in ALL_SOURCES}
     comps, seen = [], set()
     for c in comps_raw:
         b = by_name.get(c["brand"])
@@ -227,6 +230,7 @@ def main() -> int:
         item = read_item(c, c["source"], region_of.get(c["source"], "US"), b, cfg, settings, usd_per_jpy,
                          c["id"].split(":", 1)[1])
         if item:
+            item["ref"] = ref_of.get(c["source"], "us")
             seen.add(c["id"])
             comps.append(item)
     market = mk.Market(comps)
@@ -307,7 +311,8 @@ def main() -> int:
     out = {
         "updated": iso(t),
         "fx": fx,
-        "settings": {k: settings[k] for k in ("tiers", "fees", "min_comps", "keep_days", "min_price_usd", "alert_tier")},
+        "settings": {k: settings[k] for k in ("tiers", "fees", "min_comps", "keep_days", "min_price_usd", "alert_tier",
+                                              "market_order")},
         "brands": [{"name": b["name"], "enabled": b.get("enabled", True)} for b in cfg["brands"]],
         "sources": status,
         "market": market.table(),

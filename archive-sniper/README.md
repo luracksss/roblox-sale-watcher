@@ -2,13 +2,13 @@
 
 Finds underpriced archive pieces (Undercover, Number (N)ine, Swear London, Dior Homme, Craig Morrison
 and any brand you add) on Japanese and US resale sites. It checks each listing against what the same
-brand and item type actually sold for.
+brand and item type actually sold for, on Grailed first.
 
 Every 15 minutes, GitHub Actions:
 
 1. searches **Yahoo! Auctions**, **Yahoo! Flea Market** (Yahoo!フリマ), **Mercari Japan**, **Mercari US**
    and **Vinted US** for each brand's newest listings, plus Yahoo auctions that are about to end;
-2. every few hours, collects **sold prices** from Yahoo! closed auctions, Mercari Japan, Mercari US and eBay;
+2. every few hours, collects **sold prices** from **Grailed**, Yahoo! closed auctions, Mercari Japan, Mercari US and eBay;
 3. drops junk and look-alikes (`アンダーカバー好きに`, `ナンバーナイン風`, "Undercover style", GU and Uniqlo collabs,
    shopping bags, perfume…), works out each piece's type, season (AW05, 03SS, 2006年秋冬) and whether it's archive;
 4. scores every listing and saves the results to [`data/deals.json`](data/deals.json). The best new deals
@@ -55,9 +55,10 @@ A saved change starts a scan by itself.
 - **You pay** (Japanese listings): item + shipping inside Japan when it isn't free + payment and proxy fees +
   shipping to the US for that kind of item + US import duty. US listings: item + shipping. Change the numbers
   under *settings → fees* (or on the Brands tab). The import duty default of 15% is a guess: set it to what you actually pay.
-- **Sells for**: the median sold price for the same brand and item type, in US dollars. US sales are used when there are
-  at least `min_comps` of them, otherwise Japanese sales. When enough sales share the listing's season (AW05 and so on),
-  only those count. The **N sales** link on each card lists them.
+- **Sells for**: the median sold price for the same brand and item type, in US dollars. **Grailed** sales are used when
+  there are at least `min_comps` of them, then other US sales (Mercari US, eBay), then Japanese sales. Change the order
+  with `market_order` in the settings. Within each, when two or more sales share the listing's season (AW05 and so on),
+  only those count. The **N Grailed sales** link on each card lists them.
 - **Tier**: what you pay ÷ what it sells for. At most 0.4 is **insane**, 0.6 **great**, 0.8 **good**.
   Items of an unknown type (`other`) aren't scored.
 - Yahoo! auction prices are the **current bid**, so they'll usually go up. Use *Buy now only* to hide auctions.
@@ -65,6 +66,9 @@ A saved change starts a scan by itself.
 
 ## Good to know
 
+- Grailed sold prices come from the same search service grailed.com uses (Algolia). The scanner reads its public
+  search key from grailed.com each time, so nothing is stored here. If Grailed changes that, its chip turns red
+  and deals are judged against other US sales until it's fixed.
 - Marketplaces don't like scripts. If one refuses GitHub's servers, its chip on the website turns red and the other
   sites carry on. Requests are spaced a few seconds apart per site and the scan stops asking a site that refuses it.
 - Scraping is against most of these sites' terms. This is meant for your own low-volume use.

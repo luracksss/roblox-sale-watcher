@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import requests
 
+from .market import MARKETS
+
 COLORS = {"insane": 0xE0201B, "great": 0x111111, "good": 0x8A8A8A}
 
 
@@ -36,7 +38,8 @@ def _embed(item: dict, labels: dict) -> dict:
     fields = [
         {"name": "Price" + (" (current bid)" if item.get("auction") else ""), "value": _price(item), "inline": True},
         {"name": "You pay ≈", "value": f"${item['landed_usd']:,.0f} delivered", "inline": True},
-        {"name": "Market", "value": f"${m['median']:,.0f} · {m['n']} {m['region']} sold", "inline": True},
+        {"name": "Sells for", "value": f"${m['median']:,.0f} · {m['n']} {MARKETS.get(m['ref'], m['ref'])} sales",
+         "inline": True},
     ]
     if item.get("ends_at"):
         fields.append({"name": "Auction ends", "value": f"<t:{_epoch(item['ends_at'])}:R>", "inline": True})

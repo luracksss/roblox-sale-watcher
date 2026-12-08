@@ -4,6 +4,7 @@
     "keep_days": 7,
     "min_comps": 3,
     "comps_refresh_hours": 6,
+    "market_order": ["grailed", "us", "jp"],
     "tiers": { "insane": 0.4, "great": 0.6, "good": 0.8 },
     "alert_tier": "insane",
     "alert_auction_hours": 6,
@@ -27,6 +28,7 @@
     "mercari_jp": true,
     "mercari_us": true,
     "vinted_us": true,
+    "grailed": true,
     "ebay_sold": true
   },
   "global_exclude": [

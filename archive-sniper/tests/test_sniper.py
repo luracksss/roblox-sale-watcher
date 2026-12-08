@@ -16,9 +16,9 @@ from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
 from sniper import market as mk
 from sniper import run
-from sniper.sources import ebay_sold, yahoo_auctions
+from sniper.sources import ebay_sold, grailed, yahoo_auctions
 from sniper.sources.mercari_jp import API, MercariJP
-from sniper.textutil import Text, archive_signal, category, lookalike, season
+from sniper.textutil import Text, archive_signal, category, category_from_hint, lookalike, season
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "brands.json").read_text(encoding="utf-8"))
@@ -158,6 +158,39 @@ class Parsers(unittest.TestCase):
         self.assertEqual(items[0]["sold_at"], "2026-11-28T00:00:00Z")
 
 
+class GrailedReader(unittest.TestCase):
+    def test_finds_the_search_key_in_page_config(self):
+        page = '<script>window.__ENV__={"ALGOLIA_APP_ID":"MNRWEFSS2Q","ALGOLIA_SEARCH_API_KEY":"0123456789abcdef0123456789abcdef","STRIPE_KEY":"pk_live_zzzzzzzzzzzzzzzzzzzzzzzzzzzz"}</script>'
+        self.assertEqual(grailed.find_credentials(page), ("MNRWEFSS2Q", "0123456789abcdef0123456789abcdef"))
+        bundle = 'var c=(0,o.default)("MNRWEFSS2Q","fedcba9876543210fedcba9876543210");'
+        self.assertEqual(grailed.find_credentials(bundle), ("MNRWEFSS2Q", "fedcba9876543210fedcba9876543210"))
+        self.assertIsNone(grailed.find_credentials('x("OTHERAPPID","fedcba9876543210fedcba9876543210")'))
+        bundle = 'const client=algoliasearch("MNRWEFSS2Q","fedcba9876543210fedcba9876543210")'
+        self.assertEqual(grailed.find_credentials(bundle)[1], "fedcba9876543210fedcba9876543210")
+        bundle = '{appId:"MNRWEFSS2Q",apiKey:"aaaabbbbccccddddeeeeffff00001111",indexName:"Listing_production"}'
+        self.assertEqual(grailed.find_credentials(bundle), ("MNRWEFSS2Q", "aaaabbbbccccddddeeeeffff00001111"))
+        self.assertIsNone(grailed.find_credentials('{"apiKey":"AIzaSyD-not-algolia-at-all-xxxxxxxx"}'))
+
+    def test_reads_a_sold_hit(self):
+        hit = {"id": 61234567, "title": "Undercover AW05 Arts & Crafts leather jacket", "price": 1400, "sold_price": 1150,
+               "sold_at": "2026-11-30T18:02:11.000Z", "designers": [{"id": 1, "name": "Undercover"}],
+               "category_path": "outerwear.leather_jackets", "size": "2", "cover_photo": {"url": "https://media-assets.grailed.com/x.jpg"}}
+        x = grailed.read_hit(hit)
+        self.assertEqual((x["id"], x["price"], x["brand_field"], x["size"]), ("61234567", 1150, "Undercover", "2"))
+        self.assertEqual((x["url"], x["image"]), ("https://www.grailed.com/listings/61234567", "https://media-assets.grailed.com/x.jpg"))
+        self.assertEqual(x["sold_at"], "2026-11-30T18:02:11Z")
+        self.assertEqual(category_from_hint(x["category_hint"]), "leather jacket")
+        x = grailed.read_hit({"id": 1, "title": "t", "price": 200, "sold_price": None, "designer_names": "Number (N)ine, Vintage", "sold_at_i": 1764547200})
+        self.assertEqual((x["price"], x["brand_field"], x["sold_at"]), (200, "Number (N)ine, Vintage", "2025-12-01T00:00:00Z"))
+
+    def test_grailed_categories(self):
+        for hint, want in {"tops.short_sleeve_shirts": "tee", "tops.sweaters_knitwear": "knit", "outerwear.denim_jackets": "jacket",
+                           "bottoms.denim": "denim", "bottoms.sweatpants_joggers": "pants", "footwear.boots": "boots",
+                           "footwear.hi_top_sneakers": "shoes", "accessories.bags_luggage": "bag", "outerwear.heavy_coats": "coat",
+                           "womens_bottoms.jeans": "denim", "tops": None, None: None}.items():
+            self.assertEqual(category_from_hint(hint), want, hint)
+
+
 class MercariProof(unittest.TestCase):
     def test_dpop_is_a_valid_es256_jwt(self):
         src = MercariJP()
@@ -188,21 +221,31 @@ class Money(unittest.TestCase):
         self.assertEqual(mk.landed_usd({"currency": "USD", "price": 100}, self.FEES, 1 / 150), 108)
         self.assertEqual(mk.landed_usd({"currency": "USD", "price": 100, "fees_included": 105.7}, self.FEES, 1), 113.7)
 
-    def test_score_prefers_us_and_season(self):
-        comps = [{"brand": "U", "category": "jacket", "region": "US", "price_usd": p, "season": s}
+    def test_score_prefers_grailed_then_us_then_japan(self):
+        comps = [{"brand": "U", "category": "jacket", "ref": "grailed", "price_usd": p, "season": s}
                  for p, s in ((400, None), (500, None), (600, None), (900, "AW05"), (1100, "AW05"))]
-        comps += [{"brand": "U", "category": "jacket", "region": "JP", "price_usd": 150} for _ in range(5)]
+        comps += [{"brand": "U", "category": "jacket", "ref": "us", "price_usd": 300} for _ in range(5)]
+        comps += [{"brand": "U", "category": "jacket", "ref": "jp", "price_usd": 150} for _ in range(5)]
+        comps += [{"brand": "U", "category": "knit", "ref": "us", "price_usd": 200} for _ in range(3)]
+        comps += [{"brand": "U", "category": "tee", "ref": "grailed", "price_usd": 90} for _ in range(2)]
+        comps += [{"brand": "U", "category": "tee", "ref": "jp", "price_usd": 40} for _ in range(4)]
         m = mk.Market(comps)
         settings = run.merged(run.DEFAULTS, CFG["settings"])
         item = {"brand": "U", "category": "jacket", "season": "AW05", "landed_usd": 300, "price_usd": 250}
         mk.score(item, m, settings)
-        self.assertEqual(item["market"]["region"], "US")
-        self.assertTrue(item["market"]["season"])
-        self.assertEqual(item["market"]["median"], 1000)
+        self.assertEqual((item["market"]["ref"], item["market"]["season"], item["market"]["median"]), ("grailed", True, 1000))
         self.assertEqual(item["tier"], "insane")
         item = {"brand": "U", "category": "jacket", "season": None, "landed_usd": 520, "price_usd": 400}
         mk.score(item, m, settings)
-        self.assertEqual((item["market"]["median"], item["tier"]), (600, None))
+        self.assertEqual((item["market"]["ref"], item["market"]["median"], item["tier"]), ("grailed", 600, None))
+        item = {"brand": "U", "category": "knit", "season": None, "landed_usd": 100, "price_usd": 80}
+        mk.score(item, m, settings)
+        self.assertEqual((item["market"]["ref"], item["ratio"], item["tier"]), ("us", 0.5, "great"))
+        # Two Grailed sales aren't enough: Japan's sold prices are used, compared with the item price.
+        item = {"brand": "U", "category": "tee", "season": None, "landed_usd": 60, "price_usd": 30}
+        mk.score(item, m, settings)
+        self.assertEqual((item["market"]["ref"], item["ratio"], item["tier"]), ("jp", 0.75, "good"))
+        self.assertEqual(sorted(m.table()["U"]["jacket"]), ["grailed", "jp", "us"])
         item = {"brand": "U", "category": "other", "season": None, "landed_usd": 10, "price_usd": 5}
         mk.score(item, m, settings)
         self.assertIsNone(item["tier"])
@@ -256,7 +299,7 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(ids, ["fake_jp:a1"])  # the "fans of" spam and the GU collab are filtered out
         deal = data["listings"][0]
         self.assertEqual((deal["category"], deal["season"], deal["archive"]), ("leather jacket", "AW05", "yes"))
-        self.assertEqual(deal["market"]["region"], "JP")
+        self.assertEqual(deal["market"]["ref"], "jp")
         self.assertEqual(deal["market"]["n"], 4)
         # Against Japanese sold prices the item price is compared as is: ¥15,000 / ¥105,000 median = 0.14
         self.assertAlmostEqual(deal["ratio"], 0.143, places=3)

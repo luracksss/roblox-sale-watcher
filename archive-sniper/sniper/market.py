@@ -49,36 +49,40 @@ def _stats(prices: list[float]) -> dict:
     return {"median": round(statistics.median(xs)), "n": n, "low": round(q(0.25)), "high": round(q(0.75))}
 
 
+MARKETS = {"grailed": "Grailed", "us": "US", "jp": "Japan"}
+
+
 class Market:
-    """Sold prices grouped by (brand, item type, region) and (brand, item type, season, region)."""
+    """Sold prices grouped by (brand, item type, market) and (brand, item type, season, market), where the
+    market is "grailed", "us" (Mercari US, eBay) or "jp" (Yahoo! closed auctions, Mercari Japan)."""
 
     def __init__(self, comps: list[dict]):
         groups, seasons = defaultdict(list), defaultdict(list)
         for c in comps:
             if c["category"] == "other":
                 continue
-            groups[(c["brand"], c["category"], c["region"])].append(c["price_usd"])
+            groups[(c["brand"], c["category"], c["ref"])].append(c["price_usd"])
             if c.get("season"):
-                seasons[(c["brand"], c["category"], c["season"], c["region"])].append(c["price_usd"])
+                seasons[(c["brand"], c["category"], c["season"], c["ref"])].append(c["price_usd"])
         self.groups = {k: _stats(v) for k, v in groups.items()}
         self.seasons = {k: _stats(v) for k, v in seasons.items() if len(v) >= 2}
 
-    def reference(self, item: dict, min_comps: int) -> tuple[str, dict, bool] | None:
-        """US sold prices first (that's the market a piece is worth in), then Japan's. A season match
-        (same brand, type and season) beats the type as a whole."""
+    def reference(self, item: dict, min_comps: int, order=("grailed", "us", "jp")) -> tuple[str, dict, bool] | None:
+        """The first market in `order` with enough sales: Grailed, then other US sales, then Japan's.
+        Within a market, a season match (same brand, type and season) beats the type as a whole."""
         b, c, se = item["brand"], item["category"], item.get("season")
         if c == "other":
             return None
-        for region in ("US", "JP"):
-            if se and (st := self.seasons.get((b, c, se, region))):
-                return region, st, True
-            st = self.groups.get((b, c, region))
+        for ref in order:
+            if se and (st := self.seasons.get((b, c, se, ref))):
+                return ref, st, True
+            st = self.groups.get((b, c, ref))
             if st and st["n"] >= min_comps:
-                return region, st, False
+                return ref, st, False
         return None
 
     def table(self) -> dict:
-        """{brand: {type: {"US": stats, "JP": stats}}} for the site's market page."""
+        """{brand: {type: {"grailed": stats, "us": stats, "jp": stats}}} for the site's market page."""
         out: dict = {}
         for (b, c, r), st in sorted(self.groups.items()):
             out.setdefault(b, {}).setdefault(c, {})[r] = st
@@ -87,19 +91,20 @@ class Market:
 
 def score(item: dict, market: Market, settings: dict) -> None:
     """Sets item["market"], ["ratio"] (what you'd pay ÷ market median) and ["tier"]."""
-    ref = market.reference(item, settings["min_comps"])
+    ref = market.reference(item, settings["min_comps"], settings.get("market_order") or ("grailed", "us", "jp"))
     item["market"] = item["ratio"] = item["tier"] = None
     item.pop("check", None)
     if not ref:
         return
-    region, st, by_season = ref
-    # Against US sold prices, count what it costs you delivered; against Japan's, compare like with like.
-    cost = item["landed_usd"] if region == "US" else item["price_usd"]
+    where, st, by_season = ref
+    # Against US sold prices (Grailed or others) count what it costs you delivered; against Japan's,
+    # compare like with like.
+    cost = item["price_usd"] if where == "jp" else item["landed_usd"]
     if not st["median"]:
         return
     ratio = cost / st["median"]
     tiers = settings["tiers"]
-    item["market"] = {"region": region, "median": st["median"], "n": st["n"], "low": st["low"], "high": st["high"],
+    item["market"] = {"ref": where, "median": st["median"], "n": st["n"], "low": st["low"], "high": st["high"],
                       "season": by_season}
     item["ratio"] = round(ratio, 3)
     item["tier"] = next((t for t in ("insane", "great", "good") if ratio <= tiers[t]), None)

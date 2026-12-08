@@ -171,6 +171,44 @@ def category(text: Text) -> str:
     return best
 
 
+# Grailed files every listing under a category path such as "outerwear.leather_jackets";
+# that beats guessing from the title. Checked in order: "denim_jackets" is a jacket, not denim.
+_HINTS: list[tuple[str, tuple[str, ...]]] = [
+    ("leather jacket", ("leather_jackets",)),
+    ("coat", ("heavy_coats", "parkas", "raincoats", "cloaks", "coats", "trench")),
+    ("jacket", ("bombers", "denim_jackets", "light_jackets", "blazers", "jackets")),
+    ("vest", ("vests",)),
+    ("knit", ("sweaters", "knitwear", "cardigans")),
+    ("hoodie", ("sweatshirts", "hoodies")),
+    ("tee", ("short_sleeve", "long_sleeve", "t_shirts", "tank_tops", "jerseys", "tees")),
+    ("shirt", ("button_ups", "polos", "shirting", "blouses", "shirts")),
+    ("shorts", ("shorts",)),
+    ("denim", ("denim", "jeans")),
+    ("skirt", ("skirts",)),
+    ("dress", ("dresses",)),
+    ("pants", ("pants", "trousers", "joggers", "leggings", "overalls", "jumpsuits")),
+    ("setup", ("suits", "tuxedos")),
+    ("boots", ("boots",)),
+    ("shoes", ("sneakers", "shoes", "sandals", "slip_ons", "loafers", "heels", "flats", "mules")),
+    ("bag", ("bags", "luggage")),
+    ("wallet", ("wallets",)),
+    ("belt", ("belts",)),
+    ("hat", ("hats",)),
+    ("accessory", ("jewelry", "watches", "glasses", "sunglasses", "gloves", "scarves", "socks", "ties", "keychains")),
+]
+
+
+def category_from_hint(hint) -> str | None:
+    """Our item type from a marketplace's own category, or None when it doesn't say."""
+    if not hint or not isinstance(hint, str):
+        return None
+    h = re.sub(r"[\s&/-]+", "_", norm(hint))
+    for cat, keys in _HINTS:
+        if any(k in h for k in keys):
+            return cat
+    return None
+
+
 # ---- seasons and archive signals --------------------------------------------------------------
 
 _SEASON_CODE = {"aw": "AW", "fw": "AW", "a/w": "AW", "f/w": "AW", "秋冬": "AW", "ss": "SS", "s/s": "SS", "春夏": "SS"}
