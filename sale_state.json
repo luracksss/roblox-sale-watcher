@@ -1,5 +1,5 @@
 {
-"checked": "2026-12-10T16:11:24Z",
+"checked": "2026-12-10T20:45:13Z",
 "min_offsale_days": 90,
 "events": [
  {
@@ -133,18 +133,6 @@
   "price_status": "Off Sale",
   "created": "2026-12-01T18:16:19.485Z",
   "thumb": "https://tr.rbxcdn.com/180DAY-f37c400cda36c97dc9be8eed54ee86c4/150/150/BackAccessory/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "133696669937680",
-  "name": "Wings of Plus Glory",
-  "type": "Back",
-  "at": "2026-12-07T19:58:54Z",
-  "offsale": 1,
-  "price": 1000,
-  "price_status": "Off Sale",
-  "created": "2026-12-02T22:50:00.32Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-6b723cac5006e1c7693e8db0b2062133/150/150/BackAccessory/Png/noFilter"
  }
 ],
 "returns": [
@@ -157,11 +145,11 @@
   "offsale_days": 3915,
   "back": "2026-12-09T23:21:57Z",
   "price": 15000,
-  "price_status": null,
+  "price_status": "Off Sale",
   "sale_ends": null,
   "favorites": 2563,
   "thumb": "https://tr.rbxcdn.com/180DAY-e6c628888602c2511e18146edbcbf7d4/150/150/FaceAccessory/Png/noFilter",
-  "now_offsale": 0
+  "now_offsale": 1
  },
  {
   "id": "172309919",
@@ -172,11 +160,11 @@
   "offsale_days": 698,
   "back": "2026-12-09T23:21:57Z",
   "price": 12000,
-  "price_status": null,
+  "price_status": "Off Sale",
   "sale_ends": null,
   "favorites": 129255,
   "thumb": "https://tr.rbxcdn.com/180DAY-dfa034508d7ba8704800b4c6b27c3d06/150/150/Hat/Png/noFilter",
-  "now_offsale": 0
+  "now_offsale": 1
  },
  {
   "id": "67201186",
@@ -187,11 +175,11 @@
   "offsale_days": 3675,
   "back": "2026-12-09T23:21:57Z",
   "price": 1500,
-  "price_status": null,
+  "price_status": "Off Sale",
   "sale_ends": null,
   "favorites": 2030,
   "thumb": "https://tr.rbxcdn.com/180DAY-3fcc30263ec612f3d426baee1687968b/150/150/Hat/Png/noFilter",
-  "now_offsale": 0
+  "now_offsale": 1
  },
  {
   "id": "390970950",
@@ -1537,7 +1525,7 @@
 "67200851": {"est": 1, "n": "American Woman", "off": 1, "since": "2016-11-16T20:11:02Z", "t": "Hat"},
 "67201116": {"est": 1, "n": "Santa's Formal Attire", "off": 1, "since": "2011-12-07T22:36:48Z", "t": "Hat"},
 "67201161": {"est": 1, "n": "Snowflake Shutter Shades", "off": 1, "since": "2018-11-08T17:44:22Z", "t": "Face"},
-"67201186": {"est": 0, "n": "Holiday Starlights Cap", "off": 0, "since": null, "t": "Hat"},
+"67201186": {"est": 0, "n": "Holiday Starlights Cap", "off": 1, "since": "2026-12-10T20:45:13Z", "t": "Hat"},
 "67239894": {"est": 0, "n": "Silver Plumed Knight", "off": 0, "since": null, "t": "Hat"},
 "67239913": {"est": 1, "n": "Santa's Baseball Cap", "off": 1, "since": "2016-11-16T20:11:02Z", "t": "Hat"},
 "67239926": {"est": 0, "n": "Wizard Santa Cap", "off": 0, "since": null, "t": "Hat"},
@@ -2836,7 +2824,7 @@
 "172307790": {"est": 1, "n": "Trashy Hat", "off": 1, "since": "2017-08-28T04:22:52Z", "t": "Hat"},
 "172309649": {"est": 1, "n": "Red Builder's Top Hat", "off": 1, "since": "2016-11-16T20:11:47Z", "t": "Hat"},
 "172309861": {"est": 1, "n": "Purple Shaggy", "off": 1, "since": "2016-12-02T14:16:53Z", "t": "Hair"},
-"172309919": {"est": 0, "n": "Workclock Headphones", "off": 0, "since": null, "t": "Hat"},
+"172309919": {"est": 0, "n": "Workclock Headphones", "off": 1, "since": "2026-12-10T20:45:13Z", "t": "Hat"},
 "172327379": {"est": 1, "n": "Beach Ball Head", "off": 1, "since": "2018-11-08T00:45:00Z", "t": "Hat"},
 "172327434": {"est": 1, "n": "Summer Beachin' Hat", "off": 1, "since": "2016-11-16T20:11:47Z", "t": "Hat"},
 "172327479": {"est": 1, "n": "Summer Seal Shoulder Friend", "off": 1, "since": "2014-08-16T00:50:59Z", "t": "Shoulder"},
@@ -3838,7 +3826,7 @@
 "383606994": {"est": 0, "n": "Bunny Headband with Purple Hair", "off": 0, "since": null, "t": "Hair"},
 "385892087": {"est": 1, "n": "Crown of Tix", "off": 1, "since": "2016-12-08T23:56:27Z", "t": "Hat"},
 "385892209": {"est": 1, "n": "Tix Fedora", "off": 1, "since": "2016-12-08T23:56:27Z", "t": "Hat"},
-"385892357": {"est": 0, "n": "Tix Vision Goggles", "off": 0, "since": null, "t": "Face"},
+"385892357": {"est": 0, "n": "Tix Vision Goggles", "off": 1, "since": "2026-12-10T20:45:13Z", "t": "Face"},
 "385893076": {"est": 1, "n": "Tickets Headphones", "off": 1, "since": "2016-12-08T23:56:27Z", "t": "Hat"},
 "385896840": {"est": 1, "n": "Tixswag Shutter Shades", "off": 1, "since": "2016-12-08T23:56:27Z", "t": "Face"},
 "386190257": {"est": 1, "n": "Fried Chicken Hat", "off": 1, "since": "2016-12-08T23:56:27Z", "t": "Hat"},
