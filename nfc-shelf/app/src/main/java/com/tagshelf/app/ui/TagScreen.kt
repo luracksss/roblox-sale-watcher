@@ -172,7 +172,8 @@ private fun Actions(
 ) {
     val c = LocalShelf.current
     val isAmiibo = tag.kind == TagKind.AMIIBO && tag.dump != null
-    val canWrite = isAmiibo || tag.ndef != null
+    val canCopyDump = !isAmiibo && tag.dump != null && (tag.kind == TagKind.NTAG || tag.kind == TagKind.ULTRALIGHT)
+    val canWrite = isAmiibo || tag.ndef != null || canCopyDump
 
     if (canWrite) {
         Button(
@@ -182,7 +183,13 @@ private fun Actions(
             contentPadding = PaddingValues(vertical = 16.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(if (isAmiibo) "Write to a blank NTAG215" else "Copy to another tag")
+            Text(
+                when {
+                    isAmiibo -> "Write to a blank NTAG215"
+                    tag.ndef != null -> "Copy to another tag"
+                    else -> "Copy to a blank NFC card"
+                },
+            )
         }
         if (isAmiibo && !hasKeys) {
             Text(
@@ -230,7 +237,12 @@ private fun Actions(
             )
             tag.kind == TagKind.MIFARE_CLASSIC || tag.kind == TagKind.ISO_DEP -> Note(
                 "Saved for reference",
-                "Access, transit and payment cards are encrypted or tied to their chip, so a phone can't copy or replay them.",
+                "Hotel, office and transit cards are encrypted and tied to their own chip, so no phone can copy them or act as one.",
+            )
+            canCopyDump -> Note(
+                "Copying this card",
+                "Its memory copies onto a blank NTAG or Ultralight card. The blank keeps its own serial number, " +
+                    "so readers that check the serial see a different card.",
             )
             else -> Note(
                 "Nothing to copy",

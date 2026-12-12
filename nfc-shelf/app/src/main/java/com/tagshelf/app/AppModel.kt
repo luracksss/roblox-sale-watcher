@@ -160,7 +160,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     TagWriter.writeNdef(tag, saved.ndef)
                     SessionState.Done(saved.name, "Copied onto the tag", saved.id)
                 }
-                else -> SessionState.Failed("This tag has no content Tagshelf can copy.")
+                saved.dump != null && (saved.kind == TagKind.NTAG || saved.kind == TagKind.ULTRALIGHT) -> {
+                    TagWriter.writeDump(tag, saved.dump) { p ->
+                        _sessionState.value = SessionState.Working(p)
+                    }
+                    SessionState.Done(saved.name, "Copied onto the card", saved.id)
+                }
+                else -> SessionState.Failed("This tag can't be copied. Hotel, transit and bank cards are tied to their own chip.")
             }
         } catch (e: WriteException) {
             SessionState.Failed(e.message ?: "Writing failed.")

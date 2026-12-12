@@ -47,6 +47,41 @@ object TagWriter {
     }
 
     /**
+     * Copies a saved NTAG/Ultralight card's user memory onto a blank tag of the same family.
+     * The blank keeps its own serial number (that part of a chip can't be changed), so this is a
+     * copy of the data, not a perfect clone — which is all that's possible for most tags.
+     */
+    fun writeDump(tag: Tag, dump: ByteArray, onProgress: (Float) -> Unit) {
+        val target = MifareUltralight.get(tag)
+            ?: throw WriteException("This tag can't hold a copy. Use a blank NTAG213, 215 or 216.")
+        val chip = TagReader.identifyUltralight(tag)
+        // Last user-memory page for each chip; config and lock pages past this are left alone.
+        val userEnd = when (chip.name) {
+            "NTAG213", "NTAG212" -> 39
+            "NTAG215" -> 129
+            "NTAG216" -> 225
+            "NTAG210" -> 15
+            else -> 15 // original Ultralight
+        }
+        val lastInDump = dump.size / 4 - 1
+        val end = minOf(userEnd, lastInDump)
+        if (end < 4) throw WriteException("There's nothing on this card to copy.")
+        guard {
+            target.connect()
+            target.timeout = 1500
+            try {
+                // Data pages start at 4; pages 0–3 hold the serial number and can't be written.
+                for (page in 4..end) {
+                    target.writePage(page, dump.copyOfRange(page * 4, page * 4 + 4))
+                    onProgress((page - 3).toFloat() / (end - 3))
+                }
+            } finally {
+                runCatching { target.close() }
+            }
+        }
+    }
+
+    /**
      * Writes an amiibo onto a blank NTAG215, re-signed for that tag's serial number,
      * then locks it the same way a real amiibo is locked. This is permanent.
      */
