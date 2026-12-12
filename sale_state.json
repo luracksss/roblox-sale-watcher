@@ -1,5 +1,5 @@
 {
-"checked": "2026-12-10T20:45:13Z",
+"checked": "2026-12-12T07:52:36Z",
 "min_offsale_days": 90,
 "events": [
  {
@@ -73,66 +73,6 @@
   "price_status": "Off Sale",
   "created": "2026-12-09T17:40:07.597Z",
   "thumb": "https://tr.rbxcdn.com/180DAY-46a5119fba6cedd02fdce530125484ae/150/150/BackAccessory/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "110655049174698",
-  "name": "Korbonix Plus Hard Hat",
-  "type": "Hat",
-  "at": "2026-12-09T02:19:59Z",
-  "offsale": 1,
-  "price": 100,
-  "price_status": "Off Sale",
-  "created": "2026-12-08T17:41:02.319Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-8c6b8abf055763d225b698afd9a42abf/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "81659315341055",
-  "name": "Creator Showdown Team Red - Backpack",
-  "type": "Back",
-  "at": "2026-12-08T10:12:41Z",
-  "offsale": 1,
-  "price": 1,
-  "price_status": "Off Sale",
-  "created": "2026-12-01T17:53:02.841Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-b1cbe89da376376dcfead7b4d428ddeb/150/150/BackAccessory/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "112356793831288",
-  "name": "Creator Showdown Team Orange - Backpack",
-  "type": "Back",
-  "at": "2026-12-08T10:12:40Z",
-  "offsale": 1,
-  "price": 1,
-  "price_status": "Off Sale",
-  "created": "2026-12-01T17:53:40.481Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-982c3d6afe483b134a0d0481632d0af2/150/150/BackAccessory/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "136277532933131",
-  "name": "Creator Showdown Team Yellow - Backpack",
-  "type": "Back",
-  "at": "2026-12-08T10:12:40Z",
-  "offsale": 1,
-  "price": 1,
-  "price_status": "Off Sale",
-  "created": "2026-12-01T17:54:01.493Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-8c970e095e7ddb236806272395935d30/150/150/BackAccessory/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "76150480757874",
-  "name": "Creator Showdown Team Green - Backpack",
-  "type": "Back",
-  "at": "2026-12-08T10:12:40Z",
-  "offsale": 1,
-  "price": 1,
-  "price_status": "Off Sale",
-  "created": "2026-12-01T18:16:19.485Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-f37c400cda36c97dc9be8eed54ee86c4/150/150/BackAccessory/Png/noFilter"
  }
 ],
 "returns": [
