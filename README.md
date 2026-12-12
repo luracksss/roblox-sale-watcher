@@ -16,3 +16,7 @@ The Leak Tracker's **Sale items** tab reads this file.
 
 Finds underpriced archive fashion on Yahoo! Auctions, Mercari, Yahoo! Flea Market and Vinted, compared with what
 the same pieces sold for. See [archive-sniper/README.md](archive-sniper/README.md).
+
+## Also here: Tagshelf
+
+An Android app for scanning, saving and copying NFC tags such as amiibo. See [nfc-shelf/README.md](nfc-shelf/README.md).
