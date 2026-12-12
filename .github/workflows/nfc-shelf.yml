@@ -40,7 +40,7 @@ jobs:
       - name: Summarise build failure
         if: failure()
         run: |
-          msg=$(grep -E "^e: |What went wrong|^> |FAILED|error:" build.log | head -40 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')
+          msg=$(grep -E "^e: |What went wrong|Could not|status code|not found|FAILED|error:" build.log | sed 's/^ *//' | sort -u | head -40 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')
           echo "::error title=Build failed::${msg:-see log}"
 
       - uses: actions/upload-artifact@v4
