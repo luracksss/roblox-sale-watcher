@@ -8,7 +8,7 @@ on:
   workflow_dispatch:   # "Run workflow" button
 
 permissions:
-  contents: read
+  contents: write   # to publish the APK as a release
 
 concurrency:
   group: nfc-shelf-${{ github.ref }}
@@ -48,3 +48,18 @@ jobs:
           name: Tagshelf-apk
           path: nfc-shelf/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Tagshelf.apk
+          tag=tagshelf-latest
+          notes="Tagshelf 1.0.${GITHUB_RUN_NUMBER}, built from ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}.
+
+          Download Tagshelf.apk on your Android phone and open it to install. Android will ask you to allow installs from your browser the first time. Newer builds install over older ones and keep your saved tags."
+          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" Tagshelf.apk \
+            --target "$GITHUB_SHA" \
+            --title "Tagshelf (latest build)" \
+            --notes "$notes"

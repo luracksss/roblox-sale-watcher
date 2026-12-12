@@ -2,8 +2,10 @@ package com.tagshelf.app
 
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.nfc.NfcAdapter
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -30,11 +32,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.tagshelf.app.ui.AddScreen
 import com.tagshelf.app.ui.NfcState
 import com.tagshelf.app.ui.ScanSheet
 import com.tagshelf.app.ui.SettingsScreen
@@ -52,10 +56,14 @@ class MainActivity : ComponentActivity() {
     private var readerOn = false
     private val nfcState = mutableStateOf(NfcState.Missing)
 
+    /** Text shared into the app from another app (a GitHub link from the browser, a copied dump…). */
+    val sharedText = mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         nfc = NfcAdapter.getDefaultAdapter(this)
+        if (savedInstanceState == null) readShare(intent)
 
         // Listen for tags only while a scan or write sheet is open, so the phone-tag mode keeps working otherwise.
         lifecycleScope.launch {
@@ -68,6 +76,17 @@ class MainActivity : ComponentActivity() {
             TagshelfTheme {
                 App(model, nfcState.value)
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readShare(intent)
+    }
+
+    private fun readShare(intent: Intent?) {
+        if (intent?.action == Intent.ACTION_SEND) {
+            intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }?.let { sharedText.value = it }
         }
     }
 
@@ -101,32 +120,39 @@ class MainActivity : ComponentActivity() {
     }
 
     fun hceSupported() = packageManager.hasSystemFeature(PackageManager.FEATURE_NFC_HOST_CARD_EMULATION)
-}
 
-private sealed interface Screen {
-    data object Shelf : Screen
-    data class Detail(val id: String) : Screen
-    data object Settings : Screen
+    fun displayName(uri: Uri): String =
+        runCatching {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getString(0) else null
+            }
+        }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/') ?: "Imported tag"
 }
 
 @Composable
 private fun App(model: AppModel, nfcState: NfcState) {
-    val activity = androidx.compose.ui.platform.LocalContext.current as MainActivity
+    val activity = LocalContext.current as MainActivity
     val tags by model.tags.collectAsStateWithLifecycle()
     val session by model.session.collectAsStateWithLifecycle()
     val sessionState by model.sessionState.collectAsStateWithLifecycle()
     val phoneTagId by model.phoneTagId.collectAsStateWithLifecycle()
     val hasKeys by model.hasKeys.collectAsStateWithLifecycle()
+    val github by model.github.collectAsStateWithLifecycle()
+    val recentLinks by model.recentLinks.collectAsStateWithLifecycle()
+    val shared by activity.sharedText
 
-    var route by rememberSaveable { mutableStateOf("shelf") }
-    val screen: Screen = when {
-        route == "settings" -> Screen.Settings
-        route.startsWith("tag:") -> Screen.Detail(route.removePrefix("tag:"))
-        else -> Screen.Shelf
-    }
+    // A small back stack of routes: "shelf", "add", "settings", "tag:<id>".
+    var stack by rememberSaveable { mutableStateOf(listOf("shelf")) }
+    val route = stack.last()
+    fun go(r: String) { if (stack.last() != r) stack = stack + r }
+    fun back() { if (stack.size > 1) stack = stack.dropLast(1) }
+
+    // Something was shared into the app: open the Add screen with it.
+    LaunchedEffect(shared) { if (shared != null && route != "add") go("add") }
+
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    fun toast(msg: String) = scope.launch { snack.showSnackbar(msg) }
+    fun toast(msg: String) { scope.launch { snack.showSnackbar(msg) } }
 
     fun startScan() {
         when (nfcState) {
@@ -163,46 +189,59 @@ private fun App(model: AppModel, nfcState: NfcState) {
             )
         }
     }
-    val dumpPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val bytes = withContext(Dispatchers.IO) {
                 runCatching { activity.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
             }
-            val name = uri.lastPathSegment?.substringAfterLast('/') ?: "Imported tag"
-            val id = bytes?.let { model.importDump(name, it) }
-            if (id == null) toast("That file isn't an NTAG215 or amiibo backup (it should be 540 bytes).")
-            else route = "tag:$id"
+            val id = bytes?.takeIf { it.size <= 256 * 1024 }?.let { model.importFile(activity.displayName(uri), it) }
+            if (id == null) toast("Not a NFC! Pick a .bin dump or a Flipper .nfc file.") else go("tag:$id")
         }
     }
 
-    BackHandler(enabled = screen != Screen.Shelf) { route = "shelf" }
+    BackHandler(enabled = stack.size > 1) { back() }
 
     Box(Modifier.fillMaxSize()) {
-        when (screen) {
-            Screen.Shelf -> ShelfScreen(
-                tags = tags,
-                phoneTag = phoneTagId?.let { id -> tags.firstOrNull { it.id == id } },
-                onOpen = { route = "tag:$it" },
-                onScan = ::startScan,
-                onSettings = { route = "settings" },
-                onStopPhoneTag = { model.setPhoneTag(null) },
+        when {
+            route == "settings" -> SettingsScreen(
+                nfcState = nfcState,
+                hasKeys = hasKeys,
+                onBack = ::back,
+                onOpenNfcSettings = { activity.startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) },
+                onAddKeys = { keyPicker.launch(arrayOf("*/*")) },
+                onRemoveKeys = { model.removeKeys() },
+                onAddTags = { go("add") },
             )
-            is Screen.Detail -> {
-                val tag = tags.firstOrNull { it.id == screen.id }
+
+            route == "add" -> AddScreen(
+                model = model,
+                github = github,
+                recentLinks = recentLinks,
+                sharedText = shared,
+                onSharedTextUsed = { activity.sharedText.value = null },
+                onBack = ::back,
+                onOpenTag = { go("tag:$it") },
+                onPickFile = { filePicker.launch(arrayOf("*/*")) },
+                toast = ::toast,
+            )
+
+            route.startsWith("tag:") -> {
+                val id = route.removePrefix("tag:")
+                val tag = tags.firstOrNull { it.id == id }
                 if (tag == null) {
-                    LaunchedEffect(screen.id) { route = "shelf" }
+                    LaunchedEffect(id) { back() }
                 } else {
                     TagScreen(
                         tag = tag,
                         isPhoneTag = phoneTagId == tag.id,
                         hasKeys = hasKeys,
                         hceSupported = activity.hceSupported(),
-                        onBack = { route = "shelf" },
+                        onBack = ::back,
                         onWrite = {
                             if (nfcState == NfcState.On) model.startWrite(tag.id) else startScan()
                         },
-                        onNeedKeys = { route = "settings" },
+                        onNeedKeys = { go("settings") },
                         onPhoneTag = { on ->
                             model.setPhoneTag(if (on) tag.id else null)
                             if (on) toast("Your phone now answers as ${tag.name}")
@@ -214,19 +253,20 @@ private fun App(model: AppModel, nfcState: NfcState) {
                         onRename = { model.rename(tag.id, it) },
                         onDelete = {
                             model.delete(tag.id)
-                            route = "shelf"
+                            back()
                         },
                     )
                 }
             }
-            Screen.Settings -> SettingsScreen(
-                nfcState = nfcState,
-                hasKeys = hasKeys,
-                onBack = { route = "shelf" },
-                onOpenNfcSettings = { activity.startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) },
-                onAddKeys = { keyPicker.launch(arrayOf("*/*")) },
-                onRemoveKeys = { model.removeKeys() },
-                onImportDump = { dumpPicker.launch(arrayOf("*/*")) },
+
+            else -> ShelfScreen(
+                tags = tags,
+                phoneTag = phoneTagId?.let { id -> tags.firstOrNull { it.id == id } },
+                onOpen = { go("tag:$it") },
+                onScan = ::startScan,
+                onAdd = { go("add") },
+                onSettings = { go("settings") },
+                onStopPhoneTag = { model.setPhoneTag(null) },
             )
         }
 
@@ -251,7 +291,7 @@ private fun App(model: AppModel, nfcState: NfcState) {
             onRetry = { if (s is Session.Write) model.startWrite(s.tagId) else model.startScan() },
             onOpen = { id ->
                 model.endSession()
-                route = "tag:$id"
+                go("tag:$id")
             },
         )
     }

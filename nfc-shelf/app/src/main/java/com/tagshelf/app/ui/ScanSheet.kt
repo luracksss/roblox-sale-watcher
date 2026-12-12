@@ -172,7 +172,8 @@ private fun Done(
         }
         Spacer(Modifier.height(20.dp))
     }
-    Text(s.title, style = MaterialTheme.typography.headlineMedium, color = c.ink)
+    // The saved tag's name can update after the scan (amiibo names are looked up in the background).
+    Text(tag?.name ?: s.title, style = MaterialTheme.typography.headlineMedium, color = c.ink)
     s.detail?.let {
         Spacer(Modifier.height(4.dp))
         Text(it, style = MaterialTheme.typography.bodyLarge, color = c.muted)

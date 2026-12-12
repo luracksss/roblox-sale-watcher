@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -50,6 +51,7 @@ fun ShelfScreen(
     phoneTag: SavedTag?,
     onOpen: (String) -> Unit,
     onScan: () -> Unit,
+    onAdd: () -> Unit,
     onSettings: () -> Unit,
     onStopPhoneTag: () -> Unit,
 ) {
@@ -74,18 +76,33 @@ fun ShelfScreen(
             }
         }
 
-        Button(
-            onClick = onScan,
-            colors = ButtonDefaults.buttonColors(containerColor = c.cobalt, contentColor = c.onCobalt),
-            shape = RoundedCornerShape(28.dp),
-            contentPadding = PaddingValues(vertical = 18.dp),
-            modifier = Modifier
+        Row(
+            Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 16.dp)
                 .fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Scan a tag", style = MaterialTheme.typography.labelLarge)
+            Button(
+                onClick = onScan,
+                colors = ButtonDefaults.buttonColors(containerColor = c.cobalt, contentColor = c.onCobalt),
+                shape = RoundedCornerShape(28.dp),
+                contentPadding = PaddingValues(vertical = 18.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                Text("Scan a tag", style = MaterialTheme.typography.labelLarge)
+            }
+            Button(
+                onClick = onAdd,
+                colors = ButtonDefaults.buttonColors(containerColor = c.ink, contentColor = c.ground),
+                shape = RoundedCornerShape(28.dp),
+                contentPadding = PaddingValues(vertical = 18.dp, horizontal = 22.dp),
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Add", style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
 }
@@ -208,7 +225,7 @@ private fun EmptyShelf() {
             modifier = Modifier.padding(start = 8.dp, top = 20.dp),
         )
         Text(
-            "Scan an amiibo, sticker, card or key fob and it will stand here. You can copy it to another tag later.",
+            "Scan an amiibo, sticker, card or key fob and it will stand here. Or tap Add to paste NFC data or bring in tags from a GitHub link.",
             style = MaterialTheme.typography.bodyLarge,
             color = c.muted,
             modifier = Modifier.padding(start = 8.dp, end = 24.dp, top = 4.dp),

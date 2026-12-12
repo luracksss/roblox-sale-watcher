@@ -5,10 +5,21 @@ then copy them onto other tags or have your phone answer as one.
 
 ## Get the app
 
-1. Open **Actions → Tagshelf Android app** on GitHub, pick the latest green run and download **Tagshelf-apk**.
-2. Unzip it on your phone and open `app-release.apk`. Android will ask you to allow installs from your browser or file manager the first time.
+On your Android phone, download **[Tagshelf.apk](https://github.com/luracksss/roblox-sale-watcher/releases/latest/download/Tagshelf.apk)**
+and open it. Android will ask you to allow installs from your browser the first time.
 
+Every push rebuilds the app and replaces that release. New builds install over old ones and keep your saved tags.
 Requires Android 8.0 or newer and a phone with NFC.
+
+## Adding tags without scanning
+
+Tap **Add** on the shelf (or share a link or text to Tagshelf from any app) and paste:
+
+- **A GitHub link** to a repository, folder or single file. Tagshelf lists every NFC file in it
+  (`.bin` dumps and Flipper Zero `.nfc` files). Add them one at a time or all at once.
+- **Your own NFC data**: Flipper `.nfc` text, a hex dump (with or without `Page N:` labels), a Base64 dump, or raw NDEF bytes.
+
+Anything Tagshelf can't read as NFC data shows **Not a NFC!**
 
 ## What it does
 
@@ -33,11 +44,16 @@ that tap yours will read that content, with the screen on, even when Tagshelf is
 ## Build it yourself
 
 Open the `nfc-shelf` folder in Android Studio, or run `./gradlew assembleRelease`.
-The release build is signed with the debug key so it installs straight away; use your own keystore before publishing.
+
+Builds are signed with `signing/sideload.jks`, a key kept in this public repo so every build can update the last one.
+That's fine for installing your own app, but anyone could sign an APK with it, so only install Tagshelf from this
+repository's releases. To use a private key, set `TAGSHELF_KEYSTORE`, `TAGSHELF_KEYSTORE_PASSWORD`,
+`TAGSHELF_KEY_ALIAS` and `TAGSHELF_KEY_PASSWORD`.
 
 ## Credits
 
 - amiibo encryption follows [amiitool](https://github.com/socram8888/amiitool) (MIT) and the write sequence
   follows [TagMo](https://github.com/HiddenRamblings/TagMo).
 - amiibo names and pictures come from [AmiiboAPI](https://www.amiiboapi.com).
+- GitHub links are read with GitHub's public API (60 lookups an hour without an account) and `raw.githubusercontent.com`.
 - Fonts: Bricolage Grotesque and JetBrains Mono, both under the SIL Open Font License.

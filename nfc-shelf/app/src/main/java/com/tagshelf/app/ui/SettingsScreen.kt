@@ -39,7 +39,7 @@ fun SettingsScreen(
     onOpenNfcSettings: () -> Unit,
     onAddKeys: () -> Unit,
     onRemoveKeys: () -> Unit,
-    onImportDump: () -> Unit,
+    onAddTags: () -> Unit,
 ) {
     val c = LocalShelf.current
     Column(
@@ -91,14 +91,14 @@ fun SettingsScreen(
                 }
             }
 
-            Section("Import") {
+            Section("Add tags without scanning") {
                 Text(
-                    "Add an amiibo or NTAG215 backup (.bin) made with another app.",
+                    "Paste NFC data, pick a .bin or Flipper .nfc file, or add every NFC file from a GitHub link.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = c.ink,
                 )
                 Spacer(Modifier.height(12.dp))
-                SecondaryButton("Import .bin file", onImportDump)
+                SecondaryButton("Add tags", onAddTags)
             }
 
             Section("What each tag can do") {

@@ -34,7 +34,13 @@ class TagStore(context: Context) {
         get() = prefs.getString(KEY_PHONE_TAG, null)
         set(value) = prefs.edit().putString(KEY_PHONE_TAG, value).apply()
 
+    /** GitHub links used in the Add screen, newest first. */
+    var recentLinks: List<String>
+        get() = prefs.getString(KEY_RECENT_LINKS, null)?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
+        set(value) = prefs.edit().putString(KEY_RECENT_LINKS, value.joinToString("\n")).apply()
+
     private companion object {
         const val KEY_PHONE_TAG = "phone_tag"
+        const val KEY_RECENT_LINKS = "recent_links"
     }
 }

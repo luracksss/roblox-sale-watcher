@@ -12,16 +12,27 @@ android {
         applicationId = "com.tagshelf.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // Each CI build gets a higher version code, so a new APK installs over the old one.
+        val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionCode = build
+        versionName = "1.0.$build"
+    }
+
+    signingConfigs {
+        // A fixed key so every build can update the last one. This key is in a public repo,
+        // which is fine for sideloading your own app; set TAGSHELF_KEYSTORE* to use a private one.
+        create("sideload") {
+            storeFile = file(System.getenv("TAGSHELF_KEYSTORE") ?: "../signing/sideload.jks")
+            storePassword = System.getenv("TAGSHELF_KEYSTORE_PASSWORD") ?: "tagshelf-sideload"
+            keyAlias = System.getenv("TAGSHELF_KEY_ALIAS") ?: "tagshelf"
+            keyPassword = System.getenv("TAGSHELF_KEY_PASSWORD") ?: "tagshelf-sideload"
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Signed with the debug key so the APK installs straight away.
-            // Swap in your own keystore before publishing anywhere.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("sideload")
         }
     }
 
