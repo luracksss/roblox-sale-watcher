@@ -194,5 +194,5 @@ object TagImport {
     }
 
     private fun ndefOrNull(bytes: ByteArray): NdefMessage? =
-        runCatching { NdefMessage(bytes) }.getOrNull()?.takeIf { it.records.isNotEmpty() }
+        runCatching { NdefMessage(bytes).takeIf { it.records.isNotEmpty() } }.getOrNull()
 }
