@@ -1,5 +1,5 @@
 {
-"checked": "2026-12-12T07:52:36Z",
+"checked": "2026-12-13T03:45:07Z",
 "min_offsale_days": 90,
 "events": [
  {
@@ -13,66 +13,6 @@
   "price": 0,
   "price_status": "Free",
   "thumb": "https://tr.rbxcdn.com/180DAY-bafe9b5f187b5cc7c05320a72cd83bc3/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "back",
-  "id": "385892357",
-  "name": "Tix Vision Goggles",
-  "type": "Face",
-  "at": "2026-12-09T23:21:57Z",
-  "offsale_days": 3915,
-  "est": 1,
-  "price": 15000,
-  "price_status": null,
-  "thumb": "https://tr.rbxcdn.com/180DAY-e6c628888602c2511e18146edbcbf7d4/150/150/FaceAccessory/Png/noFilter"
- },
- {
-  "kind": "back",
-  "id": "172309919",
-  "name": "Workclock Headphones",
-  "type": "Hat",
-  "at": "2026-12-09T23:21:57Z",
-  "offsale_days": 698,
-  "est": 1,
-  "price": 12000,
-  "price_status": null,
-  "thumb": "https://tr.rbxcdn.com/180DAY-dfa034508d7ba8704800b4c6b27c3d06/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "back",
-  "id": "67201186",
-  "name": "Holiday Starlights Cap",
-  "type": "Hat",
-  "at": "2026-12-09T23:21:57Z",
-  "offsale_days": 3675,
-  "est": 1,
-  "price": 1500,
-  "price_status": null,
-  "thumb": "https://tr.rbxcdn.com/180DAY-3fcc30263ec612f3d426baee1687968b/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "97391349903076",
-  "name": "Podori Mascot Head",
-  "type": "Hat",
-  "at": "2026-12-09T23:21:57Z",
-  "offsale": 1,
-  "price": 1,
-  "price_status": "Off Sale",
-  "created": "2026-12-08T18:12:26.137Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-bafe9b5f187b5cc7c05320a72cd83bc3/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "103271384871218",
-  "name": "Plus-Enhanced Wrenchpack",
-  "type": "Back",
-  "at": "2026-12-09T23:21:57Z",
-  "offsale": 1,
-  "price": 1,
-  "price_status": "Off Sale",
-  "created": "2026-12-09T17:40:07.597Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-46a5119fba6cedd02fdce530125484ae/150/150/BackAccessory/Png/noFilter"
  }
 ],
 "returns": [
