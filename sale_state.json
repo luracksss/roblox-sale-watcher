@@ -1,20 +1,7 @@
 {
-"checked": "2026-12-13T03:45:07Z",
+"checked": "2026-12-14T03:15:13Z",
 "min_offsale_days": 90,
-"events": [
- {
-  "kind": "onsale",
-  "id": "97391349903076",
-  "name": "Podori Mascot Head",
-  "type": "Hat",
-  "at": "2026-12-10T16:11:24Z",
-  "offsale_days": 1,
-  "est": 1,
-  "price": 0,
-  "price_status": "Free",
-  "thumb": "https://tr.rbxcdn.com/180DAY-bafe9b5f187b5cc7c05320a72cd83bc3/150/150/Hat/Png/noFilter"
- }
-],
+"events": [],
 "returns": [
  {
   "id": "385892357",
