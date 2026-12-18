@@ -1,7 +1,31 @@
 {
-"checked": "2026-12-18T06:54:55Z",
+"checked": "2026-12-18T19:44:09Z",
 "min_offsale_days": 90,
 "events": [
+ {
+  "kind": "new",
+  "id": "108346252185969",
+  "name": "Gameday Goggles",
+  "type": "Face",
+  "at": "2026-12-18T19:44:09Z",
+  "offsale": 1,
+  "price": 1,
+  "price_status": "Off Sale",
+  "created": "2026-12-18T17:50:54.825Z",
+  "thumb": "https://tr.rbxcdn.com/180DAY-4f82db631b45a85bea86877651fbb48e/150/150/FaceAccessory/Png/noFilter"
+ },
+ {
+  "kind": "new",
+  "id": "93753324497057",
+  "name": "The Game Awards Swordpack",
+  "type": "Back",
+  "at": "2026-12-18T19:44:09Z",
+  "offsale": 1,
+  "price": 1,
+  "price_status": "Off Sale",
+  "created": "2026-12-18T17:55:57.325Z",
+  "thumb": "https://tr.rbxcdn.com/180DAY-94a798dd8404197b8fbee65fb908473e/150/150/BackAccessory/Png/noFilter"
+ },
  {
   "kind": "new",
   "id": "117929476189630",
@@ -9542,6 +9566,7 @@
 "93504053791259": {"est": 1, "n": "A Bandit’s Bandana", "off": 1, "since": "2026-09-17T17:23:13Z", "t": "Hat"},
 "93519748997134": {"est": 1, "n": "The Archivist's Handbook", "off": 1, "since": "2026-09-23T18:20:37Z", "t": "Back"},
 "93614242727013": {"est": 1, "n": "Snuggly Bunny", "off": 1, "since": "2025-05-12T16:34:56Z", "t": "Waist"},
+"93753324497057": {"est": 1, "n": "The Game Awards Swordpack", "off": 1, "since": "2026-12-18T17:55:57Z", "t": "Back"},
 "93762663362787": {"est": 0, "n": "Shedletsekkar", "off": 1, "since": "2026-12-04T02:26:32Z", "t": "Hat"},
 "93804368513787": {"est": 1, "n": "Tanuki Ears", "off": 1, "since": "2026-05-05T01:16:38Z", "t": "Hat"},
 "93814107692769": {"est": 1, "n": "Nguyễn Gơn - Hair", "off": 1, "since": "2024-12-18T01:28:37Z", "t": "Hair"},
@@ -9778,6 +9803,7 @@
 "108215855504611": {"est": 1, "n": "The Egg of Ragnarök", "off": 1, "since": "2025-06-26T21:44:29Z", "t": "Hat"},
 "108218479717172": {"est": 1, "n": "Cyber Fang Wolf Hood", "off": 1, "since": "2026-05-05T01:16:57Z", "t": "Hat"},
 "108225660691489": {"est": 1, "n": "Fractal Wings", "off": 1, "since": "2025-03-07T21:19:12Z", "t": "Back"},
+"108346252185969": {"est": 1, "n": "Gameday Goggles", "off": 1, "since": "2026-12-18T17:50:54Z", "t": "Face"},
 "108358229320316": {"est": 1, "n": "Shellmet of the Builder", "off": 1, "since": "2025-07-07T22:51:19Z", "t": "Hat"},
 "108411675144643": {"est": 0, "n": "Yummy Watermelon Bowl", "off": 0, "since": null, "t": "Neck"},
 "108433642306851": {"est": 1, "n": "Build A Boat for a Top Hat", "off": 1, "since": "2026-09-17T17:23:41Z", "t": "Hat"},
