@@ -1,5 +1,5 @@
 {
-"checked": "2026-12-21T02:41:33Z",
+"checked": "2026-12-21T13:27:27Z",
 "min_offsale_days": 90,
 "events": [
  {
@@ -25,66 +25,6 @@
   "price_status": "Off Sale",
   "created": "2026-12-18T17:55:57.325Z",
   "thumb": "https://tr.rbxcdn.com/180DAY-94a798dd8404197b8fbee65fb908473e/150/150/BackAccessory/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "117929476189630",
-  "name": "Octo Chef Tako-Kun - Back",
-  "type": "Back",
-  "at": "2026-12-18T06:54:56Z",
-  "offsale": 1,
-  "price": null,
-  "price_status": null,
-  "created": "2026-11-10T00:56:27.974Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-bec1f21d16d6f1b319be3563e9e58fee/150/150/BackAccessory/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "128404642888331",
-  "name": "Octo Chef Tako-Kun - Shirt",
-  "type": "Shirt",
-  "at": "2026-12-18T06:54:56Z",
-  "offsale": 1,
-  "price": null,
-  "price_status": null,
-  "created": "2026-11-10T00:56:28.133Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-43537d6f9ef140abb1f71e56708d2ca9/150/150/ShirtAccessory/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "100348378781711",
-  "name": "Octo Chef Tako-Kun - Hat",
-  "type": "Hat",
-  "at": "2026-12-18T06:54:56Z",
-  "offsale": 1,
-  "price": null,
-  "price_status": null,
-  "created": "2026-11-10T00:56:29.563Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-04d2a161109e3988fca1fff620fa39e1/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "102422389532475",
-  "name": "Octo Chef Tako-Kun - Pants",
-  "type": "Pants",
-  "at": "2026-12-18T06:54:56Z",
-  "offsale": 1,
-  "price": null,
-  "price_status": null,
-  "created": "2026-11-10T00:56:30.354Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-554dad75a26ca8814ce57bafe48c01de/150/150/PantsAccessory/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "126684731894063",
-  "name": "Octo Chef Tako-Kun - Hair",
-  "type": "Hair",
-  "at": "2026-12-18T06:54:55Z",
-  "offsale": 1,
-  "price": null,
-  "price_status": null,
-  "created": "2026-11-10T00:56:42.743Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-3c70787c331b6e838b974fba01684c82/150/150/HairAccessory/Png/noFilter"
  }
 ],
 "returns": [
