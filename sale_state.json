@@ -1,7 +1,43 @@
 {
-"checked": "2026-12-24T12:26:43Z",
+"checked": "2026-12-25T23:01:51Z",
 "min_offsale_days": 90,
 "events": [
+ {
+  "kind": "back",
+  "id": "11459567378",
+  "name": "Gingerbread Pal",
+  "type": "Shoulder",
+  "at": "2026-12-25T23:01:51Z",
+  "offsale_days": 1457,
+  "est": 1,
+  "price": 200,
+  "price_status": null,
+  "thumb": "https://tr.rbxcdn.com/180DAY-dc54f5c1ea76d431ea4c27acbecbf19a/150/150/ShoulderAccessory/Png/noFilter"
+ },
+ {
+  "kind": "back",
+  "id": "583150211",
+  "name": "Telamon's Santa Chicken Suit",
+  "type": "Hat",
+  "at": "2026-12-25T23:01:51Z",
+  "offsale_days": 3655,
+  "est": 1,
+  "price": 2500,
+  "price_status": null,
+  "thumb": "https://tr.rbxcdn.com/180DAY-763f876e15227d80663113ff84319d7a/150/150/Hat/Png/noFilter"
+ },
+ {
+  "kind": "new",
+  "id": "113717396025516",
+  "name": "Frostfall Valkyrie",
+  "type": "Hat",
+  "at": "2026-12-25T23:01:51Z",
+  "offsale": 0,
+  "price": 50000,
+  "price_status": null,
+  "created": "2026-12-16T18:24:38.79Z",
+  "thumb": "https://tr.rbxcdn.com/180DAY-b3eafc7b52464950ee6de1a0fab52be9/150/150/Hat/Png/noFilter"
+ },
  {
   "kind": "back",
   "id": "1241181117",
@@ -101,6 +137,36 @@
 ],
 "returns": [
  {
+  "id": "11459567378",
+  "name": "Gingerbread Pal",
+  "type": "Shoulder",
+  "offsale_from": "2022-12-29T17:28:42Z",
+  "offsale_from_est": 1,
+  "offsale_days": 1457,
+  "back": "2026-12-25T23:01:51Z",
+  "price": 200,
+  "price_status": null,
+  "sale_ends": null,
+  "favorites": 193257,
+  "thumb": "https://tr.rbxcdn.com/180DAY-dc54f5c1ea76d431ea4c27acbecbf19a/150/150/ShoulderAccessory/Png/noFilter",
+  "now_offsale": 0
+ },
+ {
+  "id": "583150211",
+  "name": "Telamon's Santa Chicken Suit",
+  "type": "Hat",
+  "offsale_from": "2016-12-22T22:22:16Z",
+  "offsale_from_est": 1,
+  "offsale_days": 3655,
+  "back": "2026-12-25T23:01:51Z",
+  "price": 2500,
+  "price_status": null,
+  "sale_ends": null,
+  "favorites": 1537,
+  "thumb": "https://tr.rbxcdn.com/180DAY-763f876e15227d80663113ff84319d7a/150/150/Hat/Png/noFilter",
+  "now_offsale": 0
+ },
+ {
   "id": "1241181117",
   "name": "Crown of Festive Lights",
   "type": "Hat",
@@ -113,7 +179,7 @@
   "sale_ends": null,
   "favorites": 12363,
   "thumb": "https://tr.rbxcdn.com/180DAY-be47a3f9aae1cc0374955ed5543b7d04/150/150/Hat/Png/noFilter",
-  "now_offsale": 0
+  "now_offsale": 1
  },
  {
   "id": "136776051",
@@ -124,11 +190,11 @@
   "offsale_days": 4774,
   "back": "2026-12-24T12:26:43Z",
   "price": 1000,
-  "price_status": null,
+  "price_status": "Off Sale",
   "sale_ends": null,
   "favorites": 2769,
   "thumb": "https://tr.rbxcdn.com/180DAY-76172f017f637ae46169cbadd0fbecdc/150/150/Hat/Png/noFilter",
-  "now_offsale": 0
+  "now_offsale": 1
  },
  {
   "id": "385892357",
@@ -2378,7 +2444,7 @@
 "136758613": {"est": 0, "n": "Frozen Wings", "off": 0, "since": null, "t": "Back"},
 "136758649": {"est": 1, "n": "Steampunk Robin Hood", "off": 1, "since": "2016-11-16T20:11:32Z", "t": "Hat"},
 "136759296": {"est": 1, "n": "Redcessorize", "off": 1, "since": "2016-11-16T20:11:33Z", "t": "Hat"},
-"136776051": {"est": 0, "n": "Snowman Santa", "off": 0, "since": null, "t": "Hat"},
+"136776051": {"est": 0, "n": "Snowman Santa", "off": 1, "since": "2026-12-25T23:01:51Z", "t": "Hat"},
 "136776097": {"est": 1, "n": "Snow Bird", "off": 1, "since": "2013-11-27T22:28:53Z", "t": "Shoulder"},
 "136777031": {"est": 0, "n": "Furry Hood", "off": 0, "since": null, "t": "Hat"},
 "136777102": {"est": 1, "n": "Neon Fuzzy Hat", "off": 1, "since": "2016-11-16T20:11:33Z", "t": "Hat"},
@@ -4275,7 +4341,7 @@
 "583141755": {"est": 1, "n": "Hanukkah Fedora", "off": 1, "since": "2022-12-23T16:22:36Z", "t": "Hat"},
 "583146148": {"est": 1, "n": "Star-Lord’s Headphones", "off": 1, "since": "2026-05-05T01:05:53Z", "t": "Hat"},
 "583147959": {"est": 1, "n": "Krampus Shoulder Friend", "off": 1, "since": "2016-12-22T22:20:21Z", "t": "Shoulder"},
-"583150211": {"est": 1, "n": "Telamon's Santa Chicken Suit", "off": 1, "since": "2016-12-22T22:22:16Z", "t": "Hat"},
+"583150211": {"est": 0, "n": "Telamon's Santa Chicken Suit", "off": 0, "since": null, "t": "Hat"},
 "583153791": {"est": 1, "n": "Sparkle Time Santa Hat", "off": 1, "since": "2022-12-23T16:21:42Z", "t": "Hat"},
 "599913984": {"est": 1, "n": "Jacob: The Storm Breaker Helmet", "off": 1, "since": "2018-05-11T02:01:16Z", "t": "Hat"},
 "600967386": {"est": 0, "n": "Fruit Salad Shades", "off": 0, "since": null, "t": "Face"},
@@ -4785,7 +4851,7 @@
 "1241151369": {"est": 0, "n": "Golden Lobster Necklace", "off": 0, "since": null, "t": "Neck"},
 "1241151962": {"est": 0, "n": "Snow Owl Wings", "off": 0, "since": null, "t": "Back"},
 "1241152347": {"est": 0, "n": "Squirrel Tail", "off": 0, "since": null, "t": "Waist"},
-"1241181117": {"est": 0, "n": "Crown of Festive Lights", "off": 0, "since": null, "t": "Hat"},
+"1241181117": {"est": 0, "n": "Crown of Festive Lights", "off": 1, "since": "2026-12-25T23:01:51Z", "t": "Hat"},
 "1241185542": {"est": 0, "n": "Shiny Reindeer Nose", "off": 0, "since": null, "t": "Face"},
 "1241186426": {"est": 0, "n": "Penguin Shoulder Friend", "off": 0, "since": null, "t": "Shoulder"},
 "1241189547": {"est": 0, "n": "Helm of the Frost Knight", "off": 0, "since": null, "t": "Hat"},
@@ -7973,7 +8039,7 @@
 "11452955059": {"est": 1, "n": "Elton John - Classic Hair", "off": 1, "since": "2026-05-05T01:18:05Z", "t": "Hair"},
 "11453295585": {"est": 1, "n": "Murder Mystery 2 - Knife Crown", "off": 1, "since": "2022-12-20T16:29:48Z", "t": "Hat"},
 "11459175045": {"est": 1, "n": "Cap O' Noodles", "off": 1, "since": "2026-05-05T00:45:24Z", "t": "Back"},
-"11459567378": {"est": 1, "n": "Gingerbread Pal", "off": 1, "since": "2022-12-29T17:28:42Z", "t": "Shoulder"},
+"11459567378": {"est": 0, "n": "Gingerbread Pal", "off": 0, "since": null, "t": "Shoulder"},
 "11515295880": {"est": 1, "n": "Ja Morant Bear Cape", "off": 1, "since": "2022-11-10T00:21:41Z", "t": "Neck"},
 "11515299857": {"est": 1, "n": "Ja Morant 12 Chain", "off": 1, "since": "2022-11-11T17:05:08Z", "t": "Neck"},
 "11515303035": {"est": 1, "n": "Ja Morant Beats Headphones", "off": 1, "since": "2022-11-11T17:05:35Z", "t": "Hat"},
@@ -9500,6 +9566,7 @@
 "113655181607111": {"est": 1, "n": "Bloodsteel Bathelm", "off": 1, "since": "2026-10-21T21:44:15Z", "t": "Hat"},
 "113665140970166": {"est": 1, "n": "Maple Leaf Beanie", "off": 1, "since": "2026-05-05T01:17:05Z", "t": "Hat"},
 "113698639250224": {"est": 1, "n": "Eggquarium Backpack", "off": 1, "since": "2025-06-26T22:37:52Z", "t": "Back"},
+"113717396025516": {"est": 1, "n": "Frostfall Valkyrie", "off": 0, "since": null, "t": "Hat"},
 "113926828228681": {"est": 1, "n": "The Eggsplorer’s Paintball Mask", "off": 1, "since": "2026-09-22T00:39:23Z", "t": "Hat"},
 "113972925332607": {"est": 1, "n": "Droid Antenna Antlers", "off": 1, "since": "2025-03-07T21:19:55Z", "t": "Hat"},
 "114015440569294": {"est": 1, "n": "Flared Up Geode", "off": 1, "since": "2025-07-01T18:32:03Z", "t": "Hat"},
