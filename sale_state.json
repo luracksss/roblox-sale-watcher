@@ -1,5 +1,5 @@
 {
-"checked": "2026-12-27T22:17:25Z",
+"checked": "2026-12-29T10:45:31Z",
 "min_offsale_days": 90,
 "events": [
  {
@@ -73,42 +73,6 @@
   "price_status": "Off Sale",
   "created": "2026-12-27T00:47:35.473Z",
   "thumb": "https://tr.rbxcdn.com/180DAY-cc5d928283de99f558dafa8af63a880f/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "back",
-  "id": "11459567378",
-  "name": "Gingerbread Pal",
-  "type": "Shoulder",
-  "at": "2026-12-25T23:01:51Z",
-  "offsale_days": 1457,
-  "est": 1,
-  "price": 200,
-  "price_status": null,
-  "thumb": "https://tr.rbxcdn.com/180DAY-dc54f5c1ea76d431ea4c27acbecbf19a/150/150/ShoulderAccessory/Png/noFilter"
- },
- {
-  "kind": "back",
-  "id": "583150211",
-  "name": "Telamon's Santa Chicken Suit",
-  "type": "Hat",
-  "at": "2026-12-25T23:01:51Z",
-  "offsale_days": 3655,
-  "est": 1,
-  "price": 2500,
-  "price_status": null,
-  "thumb": "https://tr.rbxcdn.com/180DAY-763f876e15227d80663113ff84319d7a/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "113717396025516",
-  "name": "Frostfall Valkyrie",
-  "type": "Hat",
-  "at": "2026-12-25T23:01:51Z",
-  "offsale": 0,
-  "price": 50000,
-  "price_status": null,
-  "created": "2026-12-16T18:24:38.79Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-b3eafc7b52464950ee6de1a0fab52be9/150/150/Hat/Png/noFilter"
  }
 ],
 "returns": [
