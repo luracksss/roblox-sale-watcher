@@ -1,5 +1,5 @@
 {
-"checked": "2026-12-30T04:26:21Z",
+"checked": "2026-12-30T15:59:08Z",
 "min_offsale_days": 90,
 "events": [
  {
@@ -25,78 +25,6 @@
   "price": 250,
   "price_status": null,
   "thumb": "https://tr.rbxcdn.com/180DAY-b805e8ab586a4a1925f9eb6e456e94f0/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "123353721949056",
-  "name": "Starwoven Hood",
-  "type": "Hat",
-  "at": "2026-12-27T11:49:44Z",
-  "offsale": 1,
-  "price": 1,
-  "price_status": "Off Sale",
-  "created": "2026-12-27T00:32:43.802Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-ed8f1e2c2d73937616581602956e71a4/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "135693755107603",
-  "name": "Arctic Aviator Cap",
-  "type": "Hat",
-  "at": "2026-12-27T11:49:44Z",
-  "offsale": 1,
-  "price": 1,
-  "price_status": "Off Sale",
-  "created": "2026-12-27T00:33:15.525Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-30988179e49c1547a9b30ee6c22057c3/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "74455060959186",
-  "name": "Cloak of the Festive Valkyrie",
-  "type": "Back",
-  "at": "2026-12-27T11:49:43Z",
-  "offsale": 1,
-  "price": 1,
-  "price_status": "Off Sale",
-  "created": "2026-12-27T00:33:46.105Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-71daffe5deb505c7544d71fb7f21ce65/150/150/BackAccessory/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "137721858837310",
-  "name": "Sparkletime Gift Bow",
-  "type": "Hat",
-  "at": "2026-12-27T11:49:43Z",
-  "offsale": 1,
-  "price": 1,
-  "price_status": "Off Sale",
-  "created": "2026-12-27T00:34:16.623Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-52274afa5e23285235466b5d0e52e419/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "86721055951668",
-  "name": "Valkbot V.R20",
-  "type": "Hat",
-  "at": "2026-12-27T11:49:43Z",
-  "offsale": 1,
-  "price": 1,
-  "price_status": "Off Sale",
-  "created": "2026-12-27T00:48:13.87Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-6682b0f80096e039839381629c4ed364/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "new",
-  "id": "89426866262390",
-  "name": "Builder's Gift of Classic Memes",
-  "type": "Hat",
-  "at": "2026-12-27T11:49:43Z",
-  "offsale": 1,
-  "price": 1,
-  "price_status": "Off Sale",
-  "created": "2026-12-27T00:47:35.473Z",
-  "thumb": "https://tr.rbxcdn.com/180DAY-cc5d928283de99f558dafa8af63a880f/150/150/Hat/Png/noFilter"
  }
 ],
 "returns": [
