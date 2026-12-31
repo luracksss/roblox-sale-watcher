@@ -1,5 +1,5 @@
 {
-"checked": "2026-12-30T15:59:08Z",
+"checked": "2026-12-31T02:45:09Z",
 "min_offsale_days": 90,
 "events": [
  {
@@ -67,7 +67,7 @@
   "offsale_days": 1457,
   "back": "2026-12-25T23:01:51Z",
   "price": 200,
-  "price_status": null,
+  "price_status": "Off Sale",
   "sale_ends": null,
   "favorites": 193257,
   "thumb": "https://tr.rbxcdn.com/180DAY-dc54f5c1ea76d431ea4c27acbecbf19a/150/150/ShoulderAccessory/Png/noFilter",
