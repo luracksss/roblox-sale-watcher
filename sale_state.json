@@ -1,7 +1,19 @@
 {
-"checked": "2027-01-01T15:19:33Z",
+"checked": "2027-01-01T20:11:04Z",
 "min_offsale_days": 90,
 "events": [
+ {
+  "kind": "back",
+  "id": "327317111",
+  "name": "BotM: December Snowman Bandana",
+  "type": "Face",
+  "at": "2027-01-01T20:11:04Z",
+  "offsale_days": 4045,
+  "est": 1,
+  "price": 4000,
+  "price_status": null,
+  "thumb": "https://tr.rbxcdn.com/180DAY-7425e755c12ba2bca0548c64a820fe3d/150/150/FaceAccessory/Png/noFilter"
+ },
  {
   "kind": "new",
   "id": "124373839820932",
@@ -317,6 +329,21 @@
 ],
 "returns": [
  {
+  "id": "327317111",
+  "name": "BotM: December Snowman Bandana",
+  "type": "Face",
+  "offsale_from": "2015-12-05T00:44:05Z",
+  "offsale_from_est": 1,
+  "offsale_days": 4045,
+  "back": "2027-01-01T20:11:04Z",
+  "price": 4000,
+  "price_status": null,
+  "sale_ends": null,
+  "favorites": 923,
+  "thumb": "https://tr.rbxcdn.com/180DAY-7425e755c12ba2bca0548c64a820fe3d/150/150/FaceAccessory/Png/noFilter",
+  "now_offsale": 0
+ },
+ {
   "id": "1230405253",
   "name": "Red Clockwork Headphones",
   "type": "Hat",
@@ -329,7 +356,7 @@
   "sale_ends": null,
   "favorites": 47691,
   "thumb": "https://tr.rbxcdn.com/180DAY-5e405dca7c107659d3388fd8fc39f511/150/150/Hat/Png/noFilter",
-  "now_offsale": 0
+  "now_offsale": 1
  },
  {
   "id": "5013609",
@@ -340,11 +367,11 @@
   "offsale_days": 3695,
   "back": "2026-12-29T22:07:06Z",
   "price": 250,
-  "price_status": null,
+  "price_status": "Off Sale",
   "sale_ends": null,
   "favorites": 4869,
   "thumb": "https://tr.rbxcdn.com/180DAY-b805e8ab586a4a1925f9eb6e456e94f0/150/150/Hat/Png/noFilter",
-  "now_offsale": 0
+  "now_offsale": 1
  },
  {
   "id": "11459567378",
@@ -657,7 +684,7 @@
 "2799053": {"est": 1, "n": "The Golden Robloxian", "off": 1, "since": "2016-11-16T20:10:07Z", "t": "Hat"},
 "3271938": {"est": 1, "n": "Black Iron Ring of Olympia", "off": 1, "since": "2021-05-07T18:03:55Z", "t": "Hat"},
 "4765323": {"est": 1, "n": "Darkseed the Fallen", "off": 1, "since": "2017-01-24T21:02:30Z", "t": "Hat"},
-"5013609": {"est": 0, "n": "Orange Winter Cap", "off": 0, "since": null, "t": "Hat"},
+"5013609": {"est": 0, "n": "Orange Winter Cap", "off": 1, "since": "2027-01-01T20:11:04Z", "t": "Hat"},
 "5013628": {"est": 1, "n": "Halloween Sombrero", "off": 1, "since": "2016-11-16T20:10:07Z", "t": "Hat"},
 "5161514": {"est": 1, "n": "Hockey Mask", "off": 1, "since": "2021-03-08T19:43:12Z", "t": "Face"},
 "5162497": {"est": 1, "n": "Happy Time Magic Flower Hat", "off": 1, "since": "2016-11-16T20:10:07Z", "t": "Hat"},
@@ -3917,7 +3944,7 @@
 "325753276": {"est": 1, "n": "Gingerbread Winged Headband", "off": 1, "since": "2016-11-16T20:12:14Z", "t": "Hat"},
 "325753491": {"est": 1, "n": "Sweater Cap", "off": 1, "since": "2016-11-16T20:12:14Z", "t": "Hat"},
 "325753661": {"est": 1, "n": "Red Plaid Snow Cap", "off": 1, "since": "2019-12-02T17:42:05Z", "t": "Hat"},
-"327317111": {"est": 1, "n": "BotM: December Snowman Bandana", "off": 1, "since": "2015-12-05T00:44:05Z", "t": "Face"},
+"327317111": {"est": 0, "n": "BotM: December Snowman Bandana", "off": 0, "since": null, "t": "Face"},
 "327317508": {"est": 0, "n": "Rainbow Crystal Ice Boarder", "off": 0, "since": null, "t": "Hat"},
 "327317662": {"est": 1, "n": "Hanukkah Beanie", "off": 1, "since": "2024-10-09T18:35:59Z", "t": "Hat"},
 "327317794": {"est": 0, "n": "Hanukkah Snow Cap", "off": 0, "since": null, "t": "Hat"},
@@ -5054,7 +5081,7 @@
 "1229970852": {"est": 0, "n": "Snowman Shades", "off": 0, "since": null, "t": "Face"},
 "1229984041": {"est": 0, "n": "Hood of the Frozen Ninja", "off": 0, "since": null, "t": "Hat"},
 "1230404580": {"est": 1, "n": "Back Axe Guitar", "off": 1, "since": "2022-07-07T16:42:20Z", "t": "Back"},
-"1230405253": {"est": 0, "n": "Red Clockwork Headphones", "off": 0, "since": null, "t": "Hat"},
+"1230405253": {"est": 0, "n": "Red Clockwork Headphones", "off": 1, "since": "2027-01-01T20:11:04Z", "t": "Hat"},
 "1230406650": {"est": 1, "n": "Goldlika: Genius", "off": 1, "since": "2018-01-07T18:00:18Z", "t": "Neck"},
 "1230409188": {"est": 1, "n": "Chronobonum: The Blessed Helm", "off": 1, "since": "2017-12-26T17:59:42Z", "t": "Hat"},
 "1241148356": {"est": 0, "n": "Birds of a Feather Top Hat", "off": 0, "since": null, "t": "Hat"},
