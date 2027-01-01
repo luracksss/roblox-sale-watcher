@@ -1,5 +1,5 @@
 {
-"checked": "2027-01-01T20:11:04Z",
+"checked": "2027-01-01T22:09:04Z",
 "min_offsale_days": 90,
 "events": [
  {
@@ -301,30 +301,6 @@
   "price_status": "Off Sale",
   "created": "2026-12-31T16:49:45.996Z",
   "thumb": "https://tr.rbxcdn.com/180DAY-43f8b19c2ee45ac0dc29880c5a152ca0/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "back",
-  "id": "1230405253",
-  "name": "Red Clockwork Headphones",
-  "type": "Hat",
-  "at": "2026-12-29T22:07:06Z",
-  "offsale_days": 238,
-  "est": 1,
-  "price": 25000,
-  "price_status": null,
-  "thumb": "https://tr.rbxcdn.com/180DAY-5e405dca7c107659d3388fd8fc39f511/150/150/Hat/Png/noFilter"
- },
- {
-  "kind": "back",
-  "id": "5013609",
-  "name": "Orange Winter Cap",
-  "type": "Hat",
-  "at": "2026-12-29T22:07:06Z",
-  "offsale_days": 3695,
-  "est": 1,
-  "price": 250,
-  "price_status": null,
-  "thumb": "https://tr.rbxcdn.com/180DAY-b805e8ab586a4a1925f9eb6e456e94f0/150/150/Hat/Png/noFilter"
  }
 ],
 "returns": [
